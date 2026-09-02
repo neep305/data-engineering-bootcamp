@@ -1,0 +1,64 @@
+# Data Engineering Bootcamp
+
+Python과 SQL부터 Airflow, dbt, Spark, Kafka, Lakehouse, DataOps까지 단계적으로 학습하는 실전형 데이터 엔지니어링 커리큘럼입니다.
+
+기본 과정은 24주(6개월)이며, 엔터프라이즈 클라우드 배치 파이프라인을 다루는 1주 심화 트랙이 추가되어 있습니다. 각 주차는 개념 학습, 단계별 실습, 종합 미션, 기술 면접 주제로 구성됩니다.
+
+## 학습 목표
+
+- 신뢰할 수 있고 재실행 가능한 데이터 파이프라인 설계
+- 배치와 스트리밍 데이터 처리 기술 습득
+- 데이터 모델링, 품질 관리, 거버넌스 실무 적용
+- 클라우드 데이터 플랫폼과 DataOps 운영 경험 확보
+- 포트폴리오로 활용할 수 있는 End-to-End 프로젝트 완성
+
+## 커리큘럼
+
+| 과정 | 기간 | 핵심 주제 |
+| --- | --- | --- |
+| Month 1 | Week 01-04 | SQL, Python, Linux, Git, Docker |
+| Month 2 | Week 05-08 | 차원 모델링, Airflow, 배치 파이프라인 |
+| Month 3 | Week 09-12 | AWS, Cloud DW, dbt, Cloud ELT |
+| Month 4 | Week 13-16 | Spark, PySpark, 분산 처리, 성능 최적화 |
+| Month 5 | Week 17-20 | Kafka, Structured Streaming, 실시간 파이프라인 |
+| Month 6 | Week 21-24 | Lakehouse, 거버넌스, DataOps, 캡스톤 |
+| 심화 트랙 | Week 25 | Historical 및 Incremental 클라우드 배치 파이프라인 |
+
+주차별 학습 순서와 바로가기는 [전체 로드맵](./ROADMAP.md)에서 확인할 수 있습니다.
+
+## 학습 방법
+
+1. `ROADMAP.md`에서 학습할 주차를 선택합니다.
+2. 해당 주차의 `README.md`에서 개념과 실습 환경을 확인합니다.
+3. Level 1부터 Level 4까지 순서대로 코드를 실행합니다.
+4. 각 단계의 과제와 종합 미션을 직접 구현합니다.
+5. 기술 면접 Q&A를 자신의 언어로 설명하며 학습 내용을 정리합니다.
+
+각 주차는 다음 난이도 흐름을 따릅니다.
+
+| 단계 | 목적 |
+| --- | --- |
+| Level 1 | 핵심 개념과 기본 API 이해 |
+| Level 2 | 실무 패턴 적용 |
+| Level 3 | 신뢰성, 품질, 운영 요구사항 반영 |
+| Level 4 | 프로덕션 수준의 종합 미션 수행 |
+
+## 저장소 구조
+
+```text
+.
+├── ROADMAP.md
+├── month-01-python-sql/
+├── month-02-modeling-airflow/
+├── month-03-cloud-dw-dbt/
+├── month-04-spark-distributed-processing/
+├── month-05-streaming-kafka/
+├── month-06-end-to-end-dataops/
+└── month-07-cloud-batch-pipeline/
+```
+
+각 `month-*` 디렉터리에는 주차별 과정이 있으며, 각 주차의 `README.md`에 필요한 도구, 실행 명령, 실습 파일, 과제가 정리되어 있습니다. 실습마다 요구하는 기술이 다르므로 실행 전에 해당 주차의 안내를 먼저 확인하세요.
+
+## 시작하기
+
+처음 학습한다면 [Week 01: 고급 SQL과 쿼리 최적화](./month-01-python-sql/week-01-advanced-sql/README.md)부터 시작하세요. 이미 기본기를 갖췄다면 [전체 로드맵](./ROADMAP.md)에서 필요한 주제를 선택해 진행할 수 있습니다.
