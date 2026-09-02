@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EnterpriseEventContract",
+  "type": "object",
+  "required": ["event_id", "producer", "event_time", "schema_version", "payload"],
+  "properties": {
+    "event_id": {"type": "string"},
+    "producer": {"type": "string"},
+    "event_time": {"type": "string", "format": "date-time"},
+    "schema_version": {"type": "string", "pattern": "^v[0-9]+$"},
+    "payload": {
+      "type": "object",
+      "required": ["user_id", "amount"],
+      "properties": {
+        "user_id": {"type": "string"},
+        "amount": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

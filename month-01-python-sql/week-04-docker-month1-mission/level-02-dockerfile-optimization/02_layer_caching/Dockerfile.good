@@ -1,0 +1,15 @@
+# ✅ 올바른 예: 변경이 드문 requirements.txt를 먼저 COPY & RUN 하여 레이어 캐시를 극대화
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# 1. 의존성 정의 파일만 먼저 복사하여 레이어 캐시 적용
+COPY requirements.txt .
+
+# 2. requirements.txt가 바뀌지 않는 한 이 레이어는 캐시(CACHED)됨
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 3. 자주 수정되는 소스 코드는 마지막에 복사
+COPY app.py .
+
+CMD ["python", "app.py"]

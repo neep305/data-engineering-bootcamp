@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CapstoneEnterpriseDataContract",
+  "description": "End-to-End E-Commerce Clickstream & Payment Contract",
+  "type": "object",
+  "required": ["event_id", "user_id", "event_type", "amount", "event_time", "schema_version"],
+  "properties": {
+    "event_id": {"type": "string"},
+    "user_id": {"type": "string"},
+    "event_type": {"type": "string", "enum": ["VIEW", "CART", "PAYMENT", "REFUND"]},
+    "amount": {"type": "number", "minimum": 0},
+    "currency": {"type": "string", "default": "KRW"},
+    "event_time": {"type": "string", "format": "date-time"},
+    "schema_version": {"type": "string", "default": "v1.0"}
+  }
+}

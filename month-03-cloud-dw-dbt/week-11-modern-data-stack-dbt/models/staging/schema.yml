@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "정제된 기본 주문 스테이징 모델"
+    columns:
+      - name: order_id
+        description: "주문 고유 식별자"
+        tests:
+          - unique
+          - not_null
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['completed', 'pending', 'returned']
+      - name: amount_usd
+        tests:
+          - not_null

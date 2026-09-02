@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  dw_postgres:
+    image: postgres:15-alpine
+    container_name: month1_dw_postgres
+    env_file:
+      - config.env
+    ports:
+      - "5434:5432"
+    volumes:
+      - month1_dw_data:/var/lib/postgresql/data
+      - ./init_db.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 4s
+      timeout: 4s
+      retries: 5
+    networks:
+      - month1_network
+
+  etl_pipeline_job:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: month1_etl_runner
+    env_file:
+      - config.env
+    depends_on:
+      dw_postgres:
+        condition: service_healthy
+    networks:
+      - month1_network
+
+volumes:
+  month1_dw_data:
+
+networks:
+  month1_network:
+    driver: bridge

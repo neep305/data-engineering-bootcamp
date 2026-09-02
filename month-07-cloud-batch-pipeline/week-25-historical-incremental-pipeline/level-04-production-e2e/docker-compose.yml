@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Cloud S3 Mock Service (LocalStack)
+  s3-lake-storage:
+    image: localstack/localstack:latest
+    container_name: localstack_s3_batch_storage
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3
+      - DEFAULT_REGION=ap-northeast-2
+      - AWS_DEFAULT_REGION=ap-northeast-2
+    volumes:
+      - ./data/s3_storage:/var/lib/localstack
+    healthcheck:
+      test: ["CMD", "awslocal", "s3", "ls"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Cloud DW Target Service (PostgreSQL with Partitioning support)
+  cloud-dw-target:
+    image: postgres:15-alpine
+    container_name: cloud_dw_postgres_target
+    environment:
+      POSTGRES_DB: enterprise_cloud_dw
+      POSTGRES_USER: dw_admin
+      POSTGRES_PASSWORD: dw_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data/postgres_dw:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dw_admin -d enterprise_cloud_dw"]
+      interval: 5s
+      timeout: 3s
+      retries: 5

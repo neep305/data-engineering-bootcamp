@@ -1,0 +1,30 @@
+{
+  "LambdaFunctionConfigurations": [
+    {
+      "Id": "TriggerETLOnNewParquetUpload",
+      "LambdaFunctionArn": "arn:aws:lambda:ap-northeast-2:123456789012:function:DataLakeIngestProcessor",
+      "Events": ["s3:ObjectCreated:*"],
+      "Filter": {
+        "Key": {
+          "FilterRules": [
+            {
+              "Name": "prefix",
+              "Value": "raw_events/"
+            },
+            {
+              "Name": "suffix",
+              "Value": ".parquet"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "QueueConfigurations": [
+    {
+      "Id": "DeadLetterQueueOnBadUpload",
+      "QueueArn": "arn:aws:sqs:ap-northeast-2:123456789012:dead-letter-dlq",
+      "Events": ["s3:ObjectRemoved:*"]
+    }
+  ]
+}

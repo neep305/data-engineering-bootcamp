@@ -1,0 +1,33 @@
+{
+  "eventType": "COMPLETE",
+  "eventTime": "2026-08-30T15:00:00.000Z",
+  "run": {
+    "runId": "d4e21a88-29bb-41a2-9b2f-7649d6824901"
+  },
+  "job": {
+    "namespace": "data-engineering-bootcamp",
+    "name": "spark_customer_silver_to_gold_mart"
+  },
+  "inputs": [
+    {
+      "namespace": "s3://de-lakehouse-silver",
+      "name": "delta_customer_silver"
+    }
+  ],
+  "outputs": [
+    {
+      "namespace": "s3://de-lakehouse-gold",
+      "name": "mart_customer_rfm_daily",
+      "facets": {
+        "schema": {
+          "_producer": "https://github.com/OpenLineage/OpenLineage/blob/main/spec/OpenLineage.json",
+          "_schemaURL": "https://openlineage.io/spec/facets/1-0-0/SchemaDatasetFacet.json",
+          "fields": [
+            {"name": "user_id", "type": "string"},
+            {"name": "rfm_score", "type": "integer"}
+          ]
+        }
+      }
+    }
+  ]
+}

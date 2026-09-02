@@ -1,0 +1,40 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowListBucketOfAnalyticsPrefix",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::de-lakehouse-raw-2026"],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": ["analytics/*", "processed/*"]
+        }
+      }
+    },
+    {
+      "Sid": "AllowReadWriteAnalyticsObjectsOnly",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::de-lakehouse-raw-2026/analytics/*",
+        "arn:aws:s3:::de-lakehouse-raw-2026/processed/*"
+      ]
+    },
+    {
+      "Sid": "DenyUnencryptedObjectUploads",
+      "Effect": "Deny",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::de-lakehouse-raw-2026/*",
+      "Condition": {
+        "StringNotEquals": {
+          "s3:x-amz-server-side-encryption": "AES256"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{"timestamp": "2026-08-30T19:32:34.161336", "level": "INFO", "logger": "BatchJob", "message": "파이프라인 초기화 완료 (DB 접속 풀 준비 완료)", "module": "03_structured_logging", "line": 58}
+{"timestamp": "2026-08-30T19:32:34.161473", "level": "DEBUG", "logger": "BatchJob", "message": "환경 변수 로드 완료: BATCH_SIZE=5000", "module": "03_structured_logging", "line": 59}
+{"timestamp": "2026-08-30T19:32:34.161507", "level": "INFO", "logger": "BatchJob", "message": "소스 API로부터 15,000건 데이터 수집 완료", "module": "03_structured_logging", "line": 62}
+{"timestamp": "2026-08-30T19:32:34.161543", "level": "INFO", "logger": "BatchJob", "message": "데이터 변환 작업 진행 중...", "module": "03_structured_logging", "line": 66}
+{"timestamp": "2026-08-30T19:32:34.161575", "level": "ERROR", "logger": "BatchJob", "message": "데이터 변환 중 치명적 에러 발생!", "module": "03_structured_logging", "line": 69, "exception": "Traceback (most recent call last):\n  File \"/Users/jason/dev/data-engineering/bootcamp/month-01-python-sql/week-02-advanced-python/level-01-clean-code-typing/03_structured_logging.py\", line 67, in main\n    result = 100 / 0  # ZeroDivisionError 발생\n             ~~~~^~~\nZeroDivisionError: division by zero"}

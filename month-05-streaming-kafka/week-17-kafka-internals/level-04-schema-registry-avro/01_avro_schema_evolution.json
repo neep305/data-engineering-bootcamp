@@ -1,0 +1,31 @@
+{
+  "type": "record",
+  "name": "UserPaymentEvent",
+  "namespace": "com.de.bootcamp.events",
+  "doc": "Avro v2 Schema with Backward Compatibility",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string"
+    },
+    {
+      "name": "user_id",
+      "type": "string"
+    },
+    {
+      "name": "amount",
+      "type": "double"
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "default": "USD"
+    },
+    {
+      "name": "payment_channel",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "v2 추가 필드 (하위 호환성을 위해 기본값 null 지정)"
+    }
+  ]
+}

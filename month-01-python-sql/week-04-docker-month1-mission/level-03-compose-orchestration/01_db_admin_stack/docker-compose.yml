@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  dw_postgres:
+    image: postgres:15-alpine
+    container_name: de_postgres_stack
+    environment:
+      POSTGRES_DB: analytics_db
+      POSTGRES_USER: de_user
+      POSTGRES_PASSWORD: de_password123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U de_user -d analytics_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - analytics_net
+
+  db_adminer:
+    image: adminer:latest
+    container_name: de_adminer_ui
+    ports:
+      - "8080:8080"
+    depends_on:
+      dw_postgres:
+        condition: service_healthy
+    networks:
+      - analytics_net
+
+volumes:
+  pg_data:
+
+networks:
+  analytics_net:
+    driver: bridge

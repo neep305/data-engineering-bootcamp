@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  cloud_dw_postgres:
+    image: postgres:15-alpine
+    container_name: month3_cloud_dw
+    environment:
+      POSTGRES_DB: cloud_dw_mart
+      POSTGRES_USER: elt_runner
+      POSTGRES_PASSWORD: elt_password123
+    ports:
+      - "5436:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elt_runner -d cloud_dw_mart"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+    networks:
+      - month3_network
+
+networks:
+  month3_network:
+    driver: bridge

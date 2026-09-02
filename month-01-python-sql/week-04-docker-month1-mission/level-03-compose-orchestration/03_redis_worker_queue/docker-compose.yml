@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  redis_broker:
+    image: redis:7-alpine
+    container_name: de_redis_broker
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+    networks:
+      - queue_net
+
+  etl_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: de_queue_worker
+    environment:
+      REDIS_HOST: redis_broker
+      REDIS_PORT: 6379
+      ROLE: worker
+    depends_on:
+      redis_broker:
+        condition: service_healthy
+    networks:
+      - queue_net
+
+  etl_producer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: de_queue_producer
+    environment:
+      REDIS_HOST: redis_broker
+      REDIS_PORT: 6379
+      ROLE: producer
+    depends_on:
+      redis_broker:
+        condition: service_healthy
+    networks:
+      - queue_net
+
+networks:
+  queue_net:
+    driver: bridge
