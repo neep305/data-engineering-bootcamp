@@ -72,14 +72,14 @@
   * **핵심 개념:** 스키마 검증은 외부 데이터가 파이프라인 안으로 들어오는 경계에서 잘못된 레코드를 걸러내는 과정입니다. Pydantic 모델에 타입, 범위, 기본값, validator를 선언하면 `UserRegistrationModel(**payload)`를 호출할 때 변환과 검증이 한 번에 실행됩니다. 별도의 생성 메서드에서 같은 규칙을 다시 작성할 필요가 없습니다.
 
     ```python
-  class UserRegistrationModel(BaseModel):
-    age: int = Field(ge=14, le=120)
+    class UserRegistrationModel(BaseModel):
+      age: int = Field(ge=14, le=120)
 
-  user = UserRegistrationModel(age="28")
-  print(user.age, type(user.age))  # 28 <class 'int'>
+    user = UserRegistrationModel(age="28")
+    print(user.age, type(user.age))  # 28 <class 'int'>
 
-  UserRegistrationModel(age="10")
-  # ValidationError: 14 이상이어야 함
+    UserRegistrationModel(age="10")
+    # ValidationError: 14 이상이어야 함
     ```
 
   기본 모드에서는 `"28"`처럼 정수로 변환 가능한 문자열을 허용합니다. 문자열도 거부해야 한다면 `Field(strict=True, ge=14, le=120)` 또는 `StrictInt`를 사용합니다. 한 레코드의 `ValidationError`를 `try/except`로 처리하면 나머지 레코드는 계속 처리할 수 있습니다.
