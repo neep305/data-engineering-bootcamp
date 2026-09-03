@@ -61,4 +61,4 @@ Python과 SQL부터 Airflow, dbt, Spark, Kafka, Lakehouse, DataOps까지 단계�
 
 ## 시작하기
 
-처음 학습한다면 [Week 01: 고급 SQL과 쿼리 최적화](./month-01-python-sql/week-01-advanced-sql/README.md)부터 시작하세요. 이미 기본기를 갖췄다면 [전체 로드맵](./ROADMAP.md)에서 필요한 주제를 선택해 진행할 수 있습니다.
+처음 학습한다면 [Week 01: 고급 SQL과 쿼리 최적화](./month-01-python-sql/week-01-advanced-sql/README.md) 후 [Week 02 Python Practice 선수 과정](./month-01-python-sql/week-02-advanced-python/level-00-python-practice/README.md)을 먼저 진행하세요. 이미 Python 기본기를 갖췄다면 [Week 02 Advanced Python](./month-01-python-sql/week-02-advanced-python/README.md)의 Level 1부터 시작할 수 있습니다. 전체 순서는 [로드맵](./ROADMAP.md)에서 확인하세요.

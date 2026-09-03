@@ -5,7 +5,7 @@
 ## Month 1: 기초 및 파이프라인 엔진
 
 - [Week 01: 고급 SQL과 쿼리 최적화](./month-01-python-sql/week-01-advanced-sql/README.md)
-- [Week 02: 데이터 엔지니어링을 위한 Python](./month-01-python-sql/week-02-advanced-python/README.md)
+- [Week 02: 데이터 엔지니어링을 위한 Python (선수 과정 + Advanced Python)](./month-01-python-sql/week-02-advanced-python/README.md)
 - [Week 03: Linux, Bash, Git](./month-01-python-sql/week-03-linux-bash-git/README.md)
 - [Week 04: Docker와 Month 1 미션](./month-01-python-sql/week-04-docker-month1-mission/README.md)
 
