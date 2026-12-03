@@ -1,45 +1,55 @@
 #!/usr/bin/env python3
 """
-Week 06 - Level 2 - 실습 02: 전통적인 TaskInstance(ti) 기반 명시적 XCom Push & Pull
+Week 06 - Level 2 - 실습 02: 전통적 PythonOperator + TaskInstance(ti) 기반 명시적 XCom
+
+TaskFlow 자동 전달과 달리, ti.xcom_push(key, value) / ti.xcom_pull(task_ids, key) 로
+여러 개의 명시적 키를 주고받는 클래식 패턴입니다.
+
+검증:
+  airflow tasks test explicit_xcom_demo producer 2026-08-30
+  airflow dags test explicit_xcom_demo 2026-08-30
 """
-class MockTaskInstance:
-    def __init__(self):
-        self._xcom_store = {}
+from datetime import datetime, timedelta
 
-    def xcom_push(self, key: str, value: any):
-        self._xcom_store[key] = value
-        print(f"📤 [XCom Push] key='{key}' -> value={value}")
+from airflow import DAG
+from airflow.operators.python import PythonOperator
 
-    def xcom_pull(self, task_ids: str, key: str) -> any:
-        val = self._xcom_store.get(key)
-        print(f"📥 [XCom Pull] task_ids='{task_ids}', key='{key}' -> value={val}")
-        return val
+default_args = {"owner": "data_engineer", "retries": 1, "retry_delay": timedelta(minutes=1)}
 
-def producer_task(ti: MockTaskInstance):
-    # 전처리 완료된 파일 경로 및 레코드 수 전달
-    processed_s3_path = "s3://my-lakehouse-bucket/processed/2026-08-30/sales.parquet"
+
+def producer_task(**context):
+    ti = context["ti"]
+    processed_path = "s3://my-lakehouse-bucket/processed/2026-08-30/sales.parquet"
     row_count = 150000
-    
-    ti.xcom_push(key="processed_path", value=processed_s3_path)
+    # 여러 개의 키를 명시적으로 push
+    ti.xcom_push(key="processed_path", value=processed_path)
     ti.xcom_push(key="row_count", value=row_count)
+    print(f"📤 [Push] processed_path={processed_path}, row_count={row_count}")
 
-def consumer_task(ti: MockTaskInstance):
-    # 선행 태스크의 결과 메타데이터 조회
-    target_path = ti.xcom_pull(task_ids="producer_task", key="processed_path")
-    rows = ti.xcom_pull(task_ids="producer_task", key="row_count")
-    
-    print(f"🚀 [Consumer] DW Bulk Copy 실행: {target_path} 경로에서 {rows:,}건 적재 시작!")
 
-def main():
-    print("=" * 70)
-    print("🚀 [Explicit XCom] TaskInstance를 통한 메타데이터 명시적 교환")
-    print("=" * 70)
-    
-    ti = MockTaskInstance()
-    producer_task(ti)
-    consumer_task(ti)
-    
-    print("\n🎉 Level 2 - 02 실습 완료!")
+def consumer_task(**context):
+    ti = context["ti"]
+    target_path = ti.xcom_pull(task_ids="producer", key="processed_path")
+    rows = ti.xcom_pull(task_ids="producer", key="row_count")
+    print(f"📥 [Pull] target_path={target_path}, row_count={rows}")
+    print(f"🚀 [Consumer] DW Bulk Copy 실행: {target_path} 경로에서 {rows:,}건 적재 시작")
+
+
+with DAG(
+    dag_id="explicit_xcom_demo",
+    default_args=default_args,
+    description="TaskInstance 기반 명시적 XCom push/pull",
+    schedule="@daily",
+    start_date=datetime(2026, 8, 1),
+    catchup=False,
+    tags=["level2", "xcom"],
+) as dag:
+
+    producer = PythonOperator(task_id="producer", python_callable=producer_task)
+    consumer = PythonOperator(task_id="consumer", python_callable=consumer_task)
+
+    producer >> consumer
+
 
 if __name__ == "__main__":
-    main()
+    print(f"✅ DAG 생성 완료: {dag.dag_id}")

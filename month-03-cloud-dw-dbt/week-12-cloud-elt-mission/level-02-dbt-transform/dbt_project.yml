@@ -1,0 +1,15 @@
+name: 'cloud_elt_dbt'
+version: '1.0.0'
+config-version: 2
+
+profile: 'default'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+
+models:
+  cloud_elt_dbt:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

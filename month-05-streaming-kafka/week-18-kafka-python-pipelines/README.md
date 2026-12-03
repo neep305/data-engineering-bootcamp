@@ -4,6 +4,35 @@
 > 파이썬 실시간 데이터 엔지니어링의 표준인 **confluent-kafka** 라이브러리를 활용하여, 비동기 프로듀서, 수동 오프셋 커밋 컨슈머, 멱등성 트랜잭션 및 독약 메시지 격리를 위한 **Dead Letter Queue (DLQ)** 아키텍처를 마스터합니다.  
 > 본 가이드는 **비동기 프로듀서 & Delivery Report(Level 1)**부터 **수동 커밋 & 마이크로 배치 폴링(Level 2)**, **멱등성 & 트랜잭션 Read-Process-Write(Level 3)**, **DLQ 독약 메시지 방어 & 지수 백오프 큐(Level 4)**까지 단계별로 체계화되어 있습니다.  
 > **모든 레벨에는 실제 동작하는 독립 실행형 파이썬 스크립트 및 통합 검증 러너가 제공됩니다.**
+> 모든 실습은 **로컬 Kafka 브로커(localhost:9092)에 직접 붙어 실제 produce/consume/트랜잭션**을 수행합니다.
+
+---
+
+## ⚙️ 환경 준비 (Setup)
+
+> ⚠️ **단일 브로커 랩 안내**
+> 본 주차는 학습용 **단일 브로커(KRaft) 랩** 환경입니다. 브로커가 1대이므로 모든 토픽은
+> `replication.factor=1` 로 생성되며, Level 3 의 Exactly-Once 트랜잭션이 단일 브로커에서
+> 동작하도록 `KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1` /
+> `KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1` 이 설정되어 있습니다.
+> 실습이 사용하는 모든 토픽/컨슈머 그룹은 `w18.` / `w18-` 접두어를 사용합니다.
+
+```bash
+# 1) 이 디렉터리에서 단일 브로커 Kafka(KRaft) 기동
+docker compose up -d
+
+# 2) 파이썬 클라이언트 설치 (confluent-kafka)
+pip install -r requirements.txt
+
+# 3) 브로커 연결 확인
+python3 -c "from confluent_kafka.admin import AdminClient; print(AdminClient({'bootstrap.servers':'localhost:9092'}).list_topics(timeout=5).brokers)"
+
+# 4) 전체 실습 통합 실행
+python3 level-04-dlq-poison-pill/03_python_kafka_master_runner.py
+
+# (실습 종료 후 정리)
+docker compose down
+```
 
 ---
 

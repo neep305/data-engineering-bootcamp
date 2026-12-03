@@ -1,2 +1,30 @@
 __pycache__/
 *.py[cod]
+
+# dbt build artifacts
+target/
+dbt_packages/
+logs/
+*.duckdb
+*.duckdb.wal
+.user.yml
+
+# Spark (Month 4) - local run artifacts
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Terraform (Week 23) - generated state & provider downloads
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Airflow (Month 2) - local scratch AIRFLOW_HOME & sqlite DW artifacts
+.airflow_home/
+airflow.db
+airflow.cfg
+webserver_config.py
+production_dw.db

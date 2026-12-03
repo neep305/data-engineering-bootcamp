@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   kafka-kraft:
     image: confluentinc/cp-kafka:7.5.0
@@ -21,6 +19,13 @@ services:
       KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
       KAFKA_LOG_DIRS: '/tmp/kraft-combined-logs'
       CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+    healthcheck:
+      # 브로커 API 가 응답하면 healthy → shell 러너가 결정론적으로 대기 가능
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
     networks:
       - streaming_network
 

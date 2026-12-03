@@ -1,0 +1,3 @@
+# Week 12 - Cloud ELT dbt Transform (로컬 DuckDB 어댑터, Docker/클라우드 계정 불필요)
+dbt-core==1.12.3
+dbt-duckdb==1.11.0

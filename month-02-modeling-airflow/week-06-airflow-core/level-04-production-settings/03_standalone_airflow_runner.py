@@ -1,47 +1,62 @@
 #!/usr/bin/env python3
 """
-Week 06 - Level 4 - 실습 03: Standalone Airflow DAG 파이프라인 E2E 런타임 검증기
+Week 06 - Level 4 - 실습 03: 실제 Airflow CLI 기반 통합 검증 러너
+
+이 스크립트는 흉내가 아니라 **실제 airflow CLI** 를 호출합니다:
+  1) 임시 AIRFLOW_HOME 생성 후 `airflow db migrate` (sqlite)
+  2) DAGS_FOLDER 를 week-06 루트로 지정
+  3) `airflow dags list-import-errors` 로 전체 DAG 파싱 오류 0건 확인
+  4) 대표 DAG 에 대해 `airflow tasks test` 실제 실행
+
+사전 준비: pip install -r ../requirements.txt (Airflow 2.9.3)
+실행:      python 03_standalone_airflow_runner.py
 """
+import os
 import subprocess
 import sys
-import os
+import tempfile
 
-def run_script(path, title):
-    print("\n" + "=" * 75)
-    print(f"🚀 [실행 검증] {title} ({path})")
-    print("=" * 75)
-    result = subprocess.run([sys.executable, path], capture_output=True, text=True)
-    print(result.stdout)
-    if result.stderr:
-        print(f"⚠️ Stderr: {result.stderr}")
-    return result.returncode == 0
+WEEK_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def run(cmd, env):
+    print(f"\n$ {' '.join(cmd)}")
+    r = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    print(r.stdout.strip())
+    if r.stderr.strip():
+        print(r.stderr.strip()[-1500:])
+    return r
+
 
 def main():
-    base_dir = os.path.dirname(os.path.dirname(__file__))
-    
-    tasks = [
-        ("level-01-dag-basics/01_first_bash_python_dag.py", "Level 1-01: 기본 DAG 정의"),
-        ("level-01-dag-basics/02_task_dependencies_bitshift.py", "Level 1-02: 비트시프트 의존성"),
-        ("level-01-dag-basics/03_airflow_test_simulator.py", "Level 1-03: Task Test 시뮬레이터"),
-        ("level-02-taskflow-xcom/01_taskflow_etl_pipeline.py", "Level 2-01: TaskFlow API ETL"),
-        ("level-02-taskflow-xcom/02_explicit_xcom_push_pull.py", "Level 2-02: Explicit XCom"),
-        ("level-02-taskflow-xcom/03_xcom_backend_mock_runner.py", "Level 2-03: Custom XCom Backend"),
-        ("level-03-scheduling-backfill/01_logical_date_context.py", "Level 3-01: Logical Date 컨텍스트"),
-        ("level-03-scheduling-backfill/02_catchup_and_backfill.py", "Level 3-02: Catchup & Backfill"),
-        ("level-03-scheduling-backfill/03_cron_interval_simulator.py", "Level 3-03: Cron 표현식 파서"),
-        ("level-04-production-settings/01_connections_and_variables.py", "Level 4-01: Connections & Variables"),
-        ("level-04-production-settings/02_sla_failure_callback.py", "Level 4-02: Failure Callback Alert")
-    ]
+    home = tempfile.mkdtemp(prefix="airflow_w6_")
+    env = dict(os.environ)
+    env.update({
+        "AIRFLOW_HOME": home,
+        "AIRFLOW__CORE__LOAD_EXAMPLES": "False",
+        "AIRFLOW__CORE__DAGS_FOLDER": WEEK_ROOT,
+        "AIRFLOW__LOGGING__BASE_LOG_FOLDER": os.path.join(home, "logs"),
+    })
 
-    success_count = 0
-    for rel_path, title in tasks:
-        full_path = os.path.join(base_dir, rel_path)
-        if run_script(full_path, title):
-            success_count += 1
-
-    print("\n" + "=" * 75)
-    print(f"🏁 Week 06 Airflow Core 전체 실습 검증 완료: {success_count}/{len(tasks)} 성공")
     print("=" * 75)
+    print(f"🚀 [Week 06 통합 검증] AIRFLOW_HOME={home}")
+    print("=" * 75)
+
+    run([sys.executable, "-m", "airflow", "db", "migrate"], env)
+    r = run([sys.executable, "-m", "airflow", "dags", "list-import-errors"], env)
+    assert "No data found" in (r.stdout + r.stderr) or r.stdout.strip() == "", "❌ DAG 파싱 오류 발견!"
+    print("✅ DAG 파싱 오류 0건")
+
+    # 대표 태스크 실제 실행 (tasks test)
+    for dag_id, task_id in [
+        ("level01_task_dependencies", "join_transform"),
+        ("taskflow_api_demo", "extract_order_data"),
+        ("explicit_xcom_demo", "producer"),
+    ]:
+        run([sys.executable, "-m", "airflow", "tasks", "test", dag_id, task_id, "2026-08-30"], env)
+
+    print("\n🏁 Week 06 통합 검증 완료")
+
 
 if __name__ == "__main__":
     main()

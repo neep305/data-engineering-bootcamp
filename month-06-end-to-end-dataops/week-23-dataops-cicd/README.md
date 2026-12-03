@@ -11,15 +11,16 @@
 ## 🗺️ 학습 로드맵 & 실습 구성
 
 ```
-[Level 1: 코드형 인프라 (Terraform IaC)]
-  ├─ main.tf                         👉 S3 Data Lakehouse 및 Glue Catalog 선언형 인프라
-  ├─ variables.tf                    👉 배포 환경(Environment) 및 리전 변수 정의
-  └─ 03_terraform_plan_simulator.py  👉 Terraform plan & apply 상태 머신 시뮬레이터
+[Level 1: 코드형 인프라 (Terraform IaC) — LocalStack 대상 실제 배포]
+  ├─ main.tf                         👉 S3 Data Lakehouse + 버전 관리 + DynamoDB 카탈로그 선언형 인프라
+  ├─ variables.tf                    👉 배포 환경(Environment)/리전/LocalStack 엔드포인트 변수
+  └─ 03_terraform_runner.py          👉 실제 terraform init/plan/apply 실행 + boto3 로 생성 검증
 
-[Level 2: 파이프라인 CI/CD (GitHub Actions CI)]
-  ├─ .github/workflows/data_pipeline_ci.yml 👉 Lint, SQLFluff, PyTest 자동화 워크플로우
-  ├─ 02_ci_test_suite.py             👉 회귀 방지 파이프라인 무결성 단위 테스트 스위트
-  └─ 03_ci_runner.py                 👉 Level 2 통합 실행 러너
+[Level 2: 파이프라인 CI/CD (GitHub Actions CI) — 실제 도구 실행]
+  ├─ .github/workflows/data_pipeline_ci.yml 👉 flake8, SQLFluff, PyTest 자동화 워크플로우
+  ├─ models/staging_sales.sql        👉 sqlfluff lint 이 실제로 검사하는 SQL 모델
+  ├─ 02_ci_test_suite.py             👉 pytest 로 수집·실행되는 실제 단위 테스트 스위트
+  └─ 03_ci_runner.py                 👉 flake8/sqlfluff/pytest 를 subprocess 로 실제 호출하는 러너
 
 [Level 3: 데이터 관측성 & 알림 (Observability & Alerts)]
   ├─ 01_observability_metrics_collector.py 👉 Freshness, Volume, Schema, Quality 4대 지표 수집
@@ -34,17 +35,57 @@
 
 ---
 
-## 🟢 Level 1: 코드형 인프라 (Terraform IaC)
-* 📄 [main.tf](./level-01-terraform-iac/main.tf)
-* 📄 [variables.tf](./level-01-terraform-iac/variables.tf)
-* 🚀 **실행 러너:** `python level-01-terraform-iac/03_terraform_plan_simulator.py`
+## ⚙️ 사전 준비 (Prerequisites)
+
+이 주차의 Level 1/2 는 **가짜 print 가 아니라 실제 도구를 실행**합니다. 아래를 먼저 준비하세요.
+
+```bash
+# 1) 파이썬 의존성 (boto3, pytest, sqlfluff, flake8)
+pip install -r requirements.txt
+
+# 2) Terraform CLI (Level 1)  —  macOS 예시
+brew install terraform            # 또는 https://developer.hashicorp.com/terraform/install
+
+# 3) LocalStack 컨테이너 (Level 1) — 실제 AWS 비용 0원, 로컬 에뮬레이터
+#    community 에디션(3.8.1)은 토큰 없이 S3/DynamoDB 를 지원합니다.
+docker run -d --name week23_localstack -p 4566:4566 localstack/localstack:3.8.1
+curl -s http://localhost:4566/_localstack/health   # s3 "available" 확인
+```
+
+> 4566 포트가 이미 사용 중이면 `-p 4567:4566` 으로 띄운 뒤,
+> Level 1 러너 실행 시 `LOCALSTACK_ENDPOINT=http://localhost:4567` 환경변수를 주면 됩니다.
 
 ---
 
-## 🟡 Level 2: 파이프라인 CI/CD (GitHub Actions CI)
-* 📄 [.github/workflows/data_pipeline_ci.yml](./level-02-github-actions-ci/.github/workflows/data_pipeline_ci.yml)
-* 📄 [02_ci_test_suite.py](./level-02-github-actions-ci/02_ci_test_suite.py)
+## 🟢 Level 1: 코드형 인프라 (Terraform IaC, LocalStack 실제 배포)
+* 📄 [main.tf](./level-01-terraform-iac/main.tf) — S3 raw/curated 버킷 + 버전 관리 + DynamoDB 카탈로그
+* 📄 [variables.tf](./level-01-terraform-iac/variables.tf)
+* 🚀 **배포 실행:** `python level-01-terraform-iac/03_terraform_runner.py`
+  * 실제 `terraform init/plan/apply` 를 호출하고 **boto3 로 LocalStack 에 질의**하여 리소스 생성 검증
+* 🗑️ **teardown:** `python level-01-terraform-iac/03_terraform_runner.py --destroy`
+  * 또는 `cd level-01-terraform-iac && terraform destroy -auto-approve`
+
+검증 예시(생성 후 직접 확인):
+```bash
+aws --endpoint-url=http://localhost:4566 s3 ls
+aws --endpoint-url=http://localhost:4566 s3api get-bucket-versioning --bucket prod-lakehouse-raw-zone
+aws --endpoint-url=http://localhost:4566 dynamodb list-tables
+```
+
+> 💡 **왜 Glue 가 아니라 DynamoDB?** 실무 프로덕션 AWS 라면 `aws_glue_catalog_database` 를 씁니다.
+> 다만 LocalStack **Community** 는 Glue 를 지원하지 않으므로(Pro 전용), Apache Iceberg 의
+> **DynamoDB Catalog** 와 동일한 실무 패턴으로 카탈로그를 구현했습니다. main.tf 에 프로덕션용
+> Glue 리소스 형태를 주석으로 함께 남겨두었습니다.
+
+---
+
+## 🟡 Level 2: 파이프라인 CI/CD (GitHub Actions CI, 실제 도구 실행)
+* 📄 [.github/workflows/data_pipeline_ci.yml](./level-02-github-actions-ci/.github/workflows/data_pipeline_ci.yml) — CI 워크플로우 (로컬 러너와 동일한 3단계)
+* 📄 [models/staging_sales.sql](./level-02-github-actions-ci/models/staging_sales.sql) — sqlfluff 가 실제 검사하는 SQL 모델
+* 📄 [02_ci_test_suite.py](./level-02-github-actions-ci/02_ci_test_suite.py) — pytest 로 실행되는 실제 단위 테스트
 * 🚀 **실행 러너:** `python level-02-github-actions-ci/03_ci_runner.py`
+  * `flake8` → `sqlfluff lint models/` → `pytest` 를 subprocess 로 **실제 호출**하고 실제 exit code 로 성공/실패 판정
+  * 워크플로우 YAML 의 `run:` 단계가 이 러너와 동일하므로 **"로컬에서 통과하면 CI 에서도 통과"**
 
 ---
 

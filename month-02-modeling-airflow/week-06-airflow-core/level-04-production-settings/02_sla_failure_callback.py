@@ -1,57 +1,78 @@
 #!/usr/bin/env python3
 """
-Week 06 - Level 4 - 실습 02: on_failure_callback 및 SLA Miss 알림 웹훅 시뮬레이터
+Week 06 - Level 4 - 실습 02: 프로덕션 안전장치 (retries / SLA / timeout / callback)
+
+실제 DAG 객체에 프로덕션 필수 안전 설정을 모두 지정합니다:
+  - retries / retry_delay      : 일시적 오류 자동 재시도
+  - execution_timeout          : 무한 hang 방지 (태스크 강제 종료)
+  - sla                        : 기대 완료 시간 초과 시 SLA Miss 콜백
+  - max_active_runs            : 동시 DagRun 폭주 방지
+  - on_failure_callback        : 실패 시 Slack 웹훅 페이로드 구성/발송
+
+검증 (실패 콜백이 실제로 호출되어 Slack 페이로드가 로그에 출력됨):
+  airflow tasks test production_safety_demo always_fails 2026-08-30
 """
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
-def slack_alert_on_failure(context: dict):
-    """태스크 실패 시 호출되는 표준 콜백 핸들러"""
-    dag_id = context.get("dag_id")
-    task_id = context.get("task_id")
-    logical_date = context.get("logical_date")
-    error_msg = context.get("exception")
-    log_url = f"http://airflow.corp.net/dags/{dag_id}/grid?task_id={task_id}"
+from airflow import DAG
+from airflow.exceptions import AirflowException
+from airflow.operators.python import PythonOperator
 
-    slack_payload = {
+
+def slack_alert_on_failure(context):
+    """태스크 실패 시 호출되는 표준 콜백. 실무에서는 SlackWebhookHook 으로 실제 발송."""
+    ti = context["task_instance"]
+    duration = getattr(ti, "duration", None)
+    payload = {
         "channel": "#de-alerts",
         "username": "Airflow Pipeline Bot",
         "attachments": [
             {
                 "color": "#FF0000",
-                "title": f"🚨 [Pipeline Alert] 태스크 실패: {dag_id}.{task_id}",
+                "title": f"🚨 태스크 실패: {ti.dag_id}.{ti.task_id}",
                 "fields": [
-                    {"title": "기준 일자 (Logical Date)", "value": str(logical_date), "short": True},
-                    {"title": "발생 시각", "value": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "short": True},
-                    {"title": "에러 원인", "value": f"`{error_msg}`", "short": False},
-                    {"title": "로그 확인 URL", "value": f"<{log_url}|View Task Log>", "short": False}
-                ]
+                    {"title": "Logical Date", "value": str(context.get("ds")), "short": True},
+                    {"title": "Try", "value": f"{ti.try_number}", "short": True},
+                    {"title": "Duration(s)", "value": str(duration), "short": True},
+                    {"title": "Exception", "value": f"`{context.get('exception')}`", "short": False},
+                    {"title": "Log URL", "value": str(ti.log_url), "short": False},
+                ],
             }
-        ]
+        ],
     }
+    print("📡 [Slack Webhook Payload]\n" + json.dumps(payload, indent=2, ensure_ascii=False))
 
-    print("\n📡 [Slack Webhook] 슬랙 알림 발송 시뮬레이션 (JSON Payload):")
-    print(json.dumps(slack_payload, indent=2, ensure_ascii=False))
 
-def simulate_failing_task():
-    print("=" * 70)
-    print("🚀 [Failure Callback] 파이프라인 장애 감지 및 알림 콜백 실습")
-    print("=" * 70)
+default_args = {
+    "owner": "de_lead",
+    "retries": 2,
+    "retry_delay": timedelta(minutes=2),
+    "execution_timeout": timedelta(minutes=30),  # 태스크 30분 초과 시 강제 종료
+    "sla": timedelta(hours=1),  # 1시간 내 완료 기대, 초과 시 SLA Miss
+    "on_failure_callback": slack_alert_on_failure,
+}
 
-    try:
-        print("⏳ 'load_to_redshift' 태스크 실행 중...")
-        raise TimeoutError("DB Lock Timeout: Redshift 클러스터 응답 시간 초과 (300s)")
-    except Exception as ex:
-        print("❌ 태스크 실행 실패!")
-        mock_context = {
-            "dag_id": "daily_sales_mart_sync",
-            "task_id": "load_to_redshift",
-            "logical_date": "2026-08-30",
-            "exception": str(ex)
-        }
-        slack_alert_on_failure(mock_context)
 
-    print("\n🎉 Level 4 - 02 실습 완료!")
+def load_to_redshift(**context):
+    raise AirflowException("DB Lock Timeout: Redshift 클러스터 응답 시간 초과 (300s)")
+
+
+with DAG(
+    dag_id="production_safety_demo",
+    default_args=default_args,
+    description="retries/SLA/timeout/callback 프로덕션 안전 설정",
+    schedule="0 3 * * *",
+    start_date=datetime(2026, 8, 1),
+    catchup=False,
+    max_active_runs=1,
+    tags=["level4", "production", "alerting"],
+) as dag:
+
+    PythonOperator(task_id="always_fails", python_callable=load_to_redshift)
+
 
 if __name__ == "__main__":
-    simulate_failing_task()
+    print(f"✅ DAG 생성 완료: {dag.dag_id}")
+    print(f"   retries={dag.default_args['retries']}, execution_timeout={dag.default_args['execution_timeout']}, "
+          f"sla={dag.default_args['sla']}, max_active_runs={dag.max_active_runs}")

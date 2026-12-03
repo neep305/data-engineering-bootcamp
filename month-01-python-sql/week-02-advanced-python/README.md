@@ -82,7 +82,7 @@
     # ValidationError: 14 이상이어야 함
     ```
 
-  기본 모드에서는 `"28"`처럼 정수로 변환 가능한 문자열을 허용합니다. 문자열도 거부해야 한다면 `Field(strict=True, ge=14, le=120)` 또는 `StrictInt`를 사용합니다. 한 레코드의 `ValidationError`를 `try/except`로 처리하면 나머지 레코드는 계속 처리할 수 있습니다.
+    기본 모드에서는 `"28"`처럼 정수로 변환 가능한 문자열을 허용합니다. 문자열도 거부해야 한다면 `Field(strict=True, ge=14, le=120)` 또는 `StrictInt`를 사용합니다. 한 레코드의 `ValidationError`를 `try/except`로 처리하면 나머지 레코드는 계속 처리할 수 있습니다.
   * **Run:** `python level-01-clean-code-typing/02_pydantic_schema_validation.py`
 * 📄 [03_structured_logging.py](./level-01-clean-code-typing/03_structured_logging.py)
   * **Problem Statement:** Implement a custom `logging.Formatter` that writes timestamp, level, logger name, message, module, and line number as JSON, including a formatted traceback when exception information is present. Configure one human-readable `INFO` console handler and one `DEBUG` JSON Lines file handler, then verify both normal and exception logging.

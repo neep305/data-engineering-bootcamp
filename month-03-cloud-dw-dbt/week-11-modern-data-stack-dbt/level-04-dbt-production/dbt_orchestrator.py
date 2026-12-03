@@ -1,71 +1,99 @@
 #!/usr/bin/env python3
 """
-Week 11 - Level 4 - 실습 02: dbt Production CLI Orchestrator (run + test + docs)
+Week 11 - Level 4: dbt Production Orchestrator (REAL dbt CLI)
+
+프로덕션 dbt 자동화 패턴(seed ➔ run ➔ test ➔ docs generate)을 실제 `dbt` CLI로
+실행합니다. 특히 fct_events_incremental(materialized='incremental', merge 전략)이
+두 번째 run에서 신규 슬라이스만 처리하는지 행 수로 검증합니다.
 """
-import sqlite3
 import os
-import json
+import subprocess
+import sys
+
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DUCKDB_PATH = os.path.join(PROJECT_DIR, "week11.duckdb")
+
 
 class DbtProductionOrchestrator:
-    def __init__(self, db_path=":memory:"):
-        self.conn = sqlite3.connect(db_path)
-        self.cur = self.conn.cursor()
+    def run_dbt(self, args, check=True):
+        cmd = ["dbt"] + args + ["--profiles-dir", PROJECT_DIR]
+        print(f"\n$ {' '.join(cmd)} (cwd={PROJECT_DIR})\n")
+        result = subprocess.run(cmd, cwd=PROJECT_DIR, capture_output=True, text=True)
+        print(result.stdout)
+        if check and result.returncode != 0:
+            print(result.stderr, file=sys.stderr)
+            raise SystemExit(f"dbt {' '.join(args)} 실패 (exit {result.returncode})")
+        return result
+
+    def count(self, table):
+        import duckdb
+        con = duckdb.connect(DUCKDB_PATH, read_only=True)
+        try:
+            return con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+        finally:
+            con.close()
+
+    def insert_late_event(self, event_id, event_time):
+        import duckdb
+        con = duckdb.connect(DUCKDB_PATH)
+        try:
+            con.execute(
+                "INSERT INTO raw_events VALUES (?, 'U9', ?, 'PURCHASE', '{}')",
+                [event_id, event_time],
+            )
+        finally:
+            con.close()
 
     def dbt_seed(self):
-        print("\n🌱 [dbt seed] 정적 룩업 및 시드 데이터 로드...")
-        self.cur.execute("CREATE TABLE IF NOT EXISTS country_codes (country_code TEXT PRIMARY KEY, country_name TEXT)")
-        self.cur.executemany("INSERT OR IGNORE INTO country_codes VALUES (?, ?)", [("KR", "South Korea"), ("US", "United States")])
-        self.conn.commit()
+        print("\n🌱 [dbt seed] CSV 시드(raw_orders, raw_events) 로드")
+        self.run_dbt(["seed", "--full-refresh"])
 
-    def dbt_run_incremental(self):
-        print("\n⚙️ [dbt run] Incremental Mart 모델 멱등적 증분 실행...")
-        self.cur.execute("""
-            CREATE TABLE IF NOT EXISTS fct_events_incremental (
-                event_id TEXT PRIMARY KEY,
-                user_id TEXT,
-                event_time TEXT,
-                event_name TEXT
-            )
-        """)
-        # 1차 실행
-        self.cur.execute("""
-            INSERT OR REPLACE INTO fct_events_incremental VALUES 
-                ('E1', 'U1', '2026-08-30 10:00:00', 'CLICK'),
-                ('E2', 'U2', '2026-08-30 10:05:00', 'PURCHASE')
-        """)
-        self.conn.commit()
-        print("  ✅ 2건의 신규 이벤트 마트 병합(Merge) 완료")
+    def dbt_run(self):
+        print("\n⚙️  [dbt run] 전체 모델 빌드")
+        self.run_dbt(["run"])
+
+    def dbt_run_incremental_demo(self):
+        print("\n🔁 [Incremental 검증] 두 번째 run이 신규 슬라이스만 처리하는지 확인")
+        before = self.count("fct_events_incremental")
+        print(f"  • 1차 빌드 후 fct_events_incremental 행 수: {before}")
+
+        # 지연 도착(late-arriving) 이벤트를 원천 테이블에 1건 추가
+        self.insert_late_event("E-LATE-1", "2026-09-05 09:00:00")
+        print("  • 원천(raw_events)에 신규 이벤트 1건 추가 (event_time=2026-09-05)")
+
+        self.run_dbt(["run", "--select", "fct_events_incremental"])
+        after = self.count("fct_events_incremental")
+        print(f"  • 2차 증분 run 후 행 수: {after} (증분 처리된 신규 슬라이스: {after - before})")
+        assert after - before == 1, "증분 모델이 신규 슬라이스만 처리하지 않았습니다"
+        print("  🟢 is_incremental() 필터가 신규 1건만 병합함을 확인")
 
     def dbt_test(self):
-        print("\n🧪 [dbt test] 데이터 품질 Assertion 테스트 실행...")
-        self.cur.execute("SELECT COUNT(*) FROM fct_events_incremental WHERE event_id IS NULL")
-        assert self.cur.fetchone()[0] == 0, "Null PK 발견"
-        print("  🟢 not_null(fct_events_incremental.event_id) PASS")
+        print("\n🧪 [dbt test] 데이터 품질 Assertion")
+        self.run_dbt(["test"])
 
     def dbt_docs_generate(self):
-        print("\n📚 [dbt docs generate] 데이터 카탈로그 및 계보(Lineage Graph) 메타데이터 생성...")
-        manifest = {
-            "metadata": {"dbt_version": "1.8.0", "project_name": "de_bootcamp_dbt"},
-            "nodes": {
-                "model.staging.stg_orders": {"depends_on": ["source.raw_data.orders"], "materialized": "view"},
-                "model.marts.fct_daily_sales": {"depends_on": ["model.staging.stg_orders"], "materialized": "table"}
-            }
-        }
-        print(f"  ✨ Manifest 생성 완료 ({len(manifest['nodes'])} nodes)")
-        return manifest
+        print("\n📚 [dbt docs generate] 데이터 카탈로그 & Lineage 메타데이터 생성")
+        self.run_dbt(["docs", "generate"])
+        catalog = os.path.join(PROJECT_DIR, "target", "catalog.json")
+        manifest = os.path.join(PROJECT_DIR, "target", "manifest.json")
+        print(f"  ✨ 생성됨: {catalog}")
+        print(f"  ✨ 생성됨: {manifest}")
+
 
 def main():
     print("=" * 75)
-    print("🚀 [dbt Enterprise Pipeline] CI/CD 환경에서의 dbt 자동화 오케스트레이션")
+    print("🚀 [dbt Enterprise Pipeline] CI/CD dbt 자동화 (실제 dbt CLI)")
     print("=" * 75)
 
     orch = DbtProductionOrchestrator()
     orch.dbt_seed()
-    orch.dbt_run_incremental()
+    orch.dbt_run()
+    orch.dbt_run_incremental_demo()
     orch.dbt_test()
     orch.dbt_docs_generate()
 
-    print("\n🎉 Week 11 전체 dbt 실습 완료!")
+    print("\n🎉 Week 11 전체 dbt 프로덕션 실습 완료! (실제 dbt seed/run/test/docs)")
+
 
 if __name__ == "__main__":
     main()

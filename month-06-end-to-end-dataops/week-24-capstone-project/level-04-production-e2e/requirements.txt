@@ -1,0 +1,14 @@
+# Week 24 Capstone - Production E2E stack (Kafka ➔ Spark ➔ PostgreSQL)
+# 설치: pip3 install -r requirements.txt
+#
+# Java 17 필요 (PySpark 3.5.1). Docker Desktop 로 인프라(docker-compose.yml) 기동.
+
+pyspark==3.5.1
+
+# Kafka 프로듀서. C 확장(librdkafka) 빌드가 실패하면 아래 주석의 순수 파이썬
+# 대체 라이브러리(kafka-python-ng)로 교체하세요. (master 파이프라인은 confluent_kafka
+# API 기준으로 작성됨 — 대체 시 Producer import 부분만 수정 필요)
+confluent-kafka>=2.5.0
+# kafka-python-ng>=2.2.0   # confluent-kafka C 확장 빌드 실패 시 fallback
+
+psycopg2-binary>=2.9.9

@@ -1,42 +1,59 @@
 #!/usr/bin/env python3
 """
-Week 06 - Level 3 - 실습 01: Airflow 실행 날짜 컨텍스트 (Logical Date vs Data Interval Start/End)
+Week 06 - Level 3 - 실습 01: Logical Date & Data Interval 컨텍스트를 이용한 멱등 증분 쿼리
+
+Airflow는 각 DagRun에 실행 컨텍스트(logical_date, data_interval_start/end)를 주입합니다.
+증분 배치는 반드시 이 구간 값을 WHERE 절에 넣어 **멱등(idempotent)** 하게 작성해야 재실행/백필이 안전합니다.
+
+검증 (실제 컨텍스트 값이 로그에 출력됨):
+  airflow tasks test logical_date_context render_incremental_sql 2026-08-30
 """
 from datetime import datetime, timedelta
 
-def demonstrate_airflow_dates(logical_date_str: str = "2026-08-30 00:00:00", schedule_interval_hours: int = 24):
-    print("=" * 75)
-    print("🚀 [Airflow Date Context] 실행 날짜와 데이터 구간(Data Interval)의 관계")
-    print("=" * 75)
+from airflow import DAG
+from airflow.operators.bash import BashOperator
+from airflow.operators.python import PythonOperator
 
-    logical_date = datetime.fromisoformat(logical_date_str)
-    data_interval_start = logical_date
-    data_interval_end = logical_date + timedelta(hours=schedule_interval_hours)
-    # 실제 Airflow 스케줄러가 DAG를 트리거하는 실제 실행 시각은 data_interval_end 시점입니다!
-    actual_run_time = data_interval_end + timedelta(minutes=1)
+default_args = {"owner": "data_engineer", "retries": 1, "retry_delay": timedelta(minutes=1)}
 
-    print(f"📅 [1] 논리적 실행 기준일 (logical_date / ds) : {logical_date.strftime('%Y-%m-%d')}")
-    print(f"📦 [2] 처리 대상 데이터 시작 (data_interval_start) : {data_interval_start.isoformat()}")
-    print(f"📦 [3] 처리 대상 데이터 종료 (data_interval_end)   : {data_interval_end.isoformat()}")
-    print(f"⏰ [4] 스케줄러 실제 DAG 트리거 시각              : {actual_run_time.isoformat()}")
-    print("-" * 75)
-    print("💡 핵심: Airflow는 '2026-08-30' 배치를 2026-08-30일이 끝나는 '2026-08-31 00:00:00'에 실행합니다.")
-    print("   따라서 쿼리의 WHERE 절에는 반드시 {{ data_interval_start }}와 {{ data_interval_end }}를 매크로로 써야 합니다.")
 
-    # Jinja 템플릿 SQL 예시
-    templated_sql = f"""
-    -- Airflow가 주입하는 멱등적 증분 쿼리
-    SELECT order_id, amount, ordered_at 
-    FROM raw_orders 
-    WHERE ordered_at >= '{data_interval_start.strftime('%Y-%m-%d %H:%M:%S')}'
-      AND ordered_at <  '{data_interval_end.strftime('%Y-%m-%d %H:%M:%S')}';
-    """
-    print("\n📄 렌더링된 SQL:")
-    print(templated_sql.strip())
+def render_incremental_sql(**context):
+    """실제 주입되는 실행 컨텍스트로 멱등 증분 쿼리를 렌더링."""
+    dis = context["data_interval_start"]
+    die = context["data_interval_end"]
+    print(f"📅 logical_date (ds)        : {context['ds']}")
+    print(f"📦 data_interval_start       : {dis.isoformat()}")
+    print(f"📦 data_interval_end         : {die.isoformat()}")
+    sql = (
+        "SELECT order_id, amount, ordered_at FROM raw_orders\n"
+        f"WHERE ordered_at >= '{dis.strftime('%Y-%m-%d %H:%M:%S')}'\n"
+        f"  AND ordered_at <  '{die.strftime('%Y-%m-%d %H:%M:%S')}';"
+    )
+    print("📄 렌더링된 멱등 증분 SQL:\n" + sql)
 
-def main():
-    demonstrate_airflow_dates()
-    print("\n🎉 Level 3 - 01 실습 완료!")
+
+with DAG(
+    dag_id="logical_date_context",
+    default_args=default_args,
+    description="Logical Date / Data Interval 기반 멱등 증분 쿼리",
+    schedule="@daily",
+    start_date=datetime(2026, 8, 1),
+    catchup=False,
+    tags=["level3", "scheduling", "idempotent"],
+) as dag:
+
+    # Jinja 매크로로 실행 컨텍스트를 직접 템플릿에 주입하는 예시 (BashOperator)
+    show_macros = BashOperator(
+        task_id="show_templated_macros",
+        bash_command=(
+            'echo "ds={{ ds }} | interval=[{{ data_interval_start }} ~ {{ data_interval_end }}]"'
+        ),
+    )
+
+    render_sql = PythonOperator(task_id="render_incremental_sql", python_callable=render_incremental_sql)
+
+    show_macros >> render_sql
+
 
 if __name__ == "__main__":
-    main()
+    print(f"✅ DAG 생성 완료: {dag.dag_id}")

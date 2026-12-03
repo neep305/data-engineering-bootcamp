@@ -12,8 +12,9 @@ def run_task(path, title):
     print("=" * 75)
     result = subprocess.run([sys.executable, path], capture_output=True, text=True)
     print(result.stdout)
-    if result.stderr:
-        print(f"⚠️ Stderr: {result.stderr}")
+    # Spark는 정상 실행 시에도 log4j 경고를 stderr로 출력하므로, 실패 시에만 노출
+    if result.returncode != 0:
+        print(f"❌ 실패 (exit={result.returncode})\nStderr:\n{result.stderr}")
     return result.returncode == 0
 
 def main():

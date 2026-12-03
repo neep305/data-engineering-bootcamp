@@ -5,6 +5,18 @@
 > 본 가이드는 **기본 스타 스키마 및 Fact/Dimension 모델링(Level 1)**부터 **SCD Type 1 & Type 2 변경 이력 관리(Level 2)**, **일치 차원(Conformed Dim) 및 무측도 팩트(Level 3)**, **정규화 vs 비정규화(OBT) 성능 튜닝(Level 4)**까지 단계별로 체계화되어 있습니다.  
 > **모든 레벨에는 각각 3개씩, 총 12개의 실제 독립 실행 가능한 SQL 스크립트 및 Python 검증 러너(`run.py`)가 제공됩니다.**
 
+관계형 DB 설계와 ERD가 처음이라면 [Level 0: 관계형 스키마 설계와 ERD](./level-00-relational-schema-erd/README.md)를 먼저 진행하세요.
+요구사항에서 테이블을 나누고 PK/FK, 1:1·1:N·N:M 관계, 제약조건과 JOIN을 설계한 뒤 기존 Level 1~4로 이어집니다.
+위의 12개 SQL 구성은 Level 1~4 기준이며, Level 0에는 별도의 DDL과 메모리 SQLite 검증 러너가 있습니다.
+
+저장소 루트에서 실행합니다. Python 3 표준 라이브러리만 사용하며 외부 DB 연결이나 파일 삭제는 없습니다.
+
+```bash
+python3 month-02-modeling-airflow/week-05-dimensional-modeling-scd/level-00-relational-schema-erd/run.py
+```
+
+이 명령은 SQLite의 관계 제약과 주문 합계를 검증합니다. PostgreSQL 호환성 검증은 아닙니다.
+
 ---
 
 ## 🗺️ 학습 로드맵 & 실습 쿼리 구성

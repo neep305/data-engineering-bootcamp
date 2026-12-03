@@ -15,7 +15,7 @@ WITH raw_events AS (
         event_time,
         event_name,
         payload_json
-    FROM {{ source('raw_data', 'events') }}
+    FROM {{ ref('raw_events') }}
 
     {% if is_incremental() %}
         -- 증분 실행 시: 이미 적재된 최대 타임스탬프 이후의 데이터만 필터링
@@ -23,4 +23,4 @@ WITH raw_events AS (
     {% endif %}
 )
 
-SELECT * FROM raw_events;
+SELECT * FROM raw_events

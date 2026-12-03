@@ -1,33 +1,54 @@
 #!/usr/bin/env python3
 """
-Week 07 - Level 1 - 실습 02: ShortCircuitOperator를 활용한 조건부 파이프라인 단축 평가(Skip)
+Week 07 - Level 1 - 실습 02: ShortCircuitOperator 로 신규 데이터 없을 때 조기 차단
+
+ShortCircuitOperator 의 콜러블이 False 를 반환하면 **모든 하위 태스크가 SKIPPED** 됩니다.
+불필요한 컴퓨팅 비용을 아끼는 대표적 게이트 패턴입니다.
+
+검증:
+  # 신규 데이터 있음 → 하위 진행
+  airflow tasks test shortcircuit_gate check_new_data 2026-08-30
+  airflow dags test  shortcircuit_gate 2026-08-30
 """
-def check_new_data_available(new_file_count: int) -> bool:
-    """새로운 데이터가 없으면 False를 반환하여 후속 모든 태스크를 스킵(Skip)"""
-    print(f"🔍 [ShortCircuit] 신규 파일 수신 여부 검사: {new_file_count}건")
-    if new_file_count > 0:
-        print("  🟢 신규 데이터 존재 -> 후속 파이프라인 계속 진행")
-        return True
-    else:
-        print("  🛑 신규 데이터 없음 -> 후속 모든 태스크를 즉시 SKIPPED 처리하고 종료!")
-        return False
+from datetime import datetime, timedelta
 
-def main():
-    print("=" * 70)
-    print("🚀 [ShortCircuitOperator] 신규 데이터 유무에 따른 파이프라인 조기 차단")
-    print("=" * 70)
+from airflow import DAG
+from airflow.operators.empty import EmptyOperator
+from airflow.operators.python import PythonOperator, ShortCircuitOperator
 
-    # 1. 데이터가 있는 경우
-    print("\n--- [시나리오 1: 신규 데이터 5건] ---")
-    should_proceed = check_new_data_available(5)
-    print(f"후속 태스크 실행 여부: {should_proceed}")
+default_args = {"owner": "data_engineer", "retries": 1, "retry_delay": timedelta(minutes=1)}
 
-    # 2. 데이터가 없는 경우
-    print("\n--- [시나리오 2: 신규 데이터 0건] ---")
-    should_proceed = check_new_data_available(0)
-    print(f"후속 태스크 실행 여부: {should_proceed} (불필요한 클러스터 컴퓨팅 비용 절감)")
 
-    print("\n🎉 Level 1 - 02 실습 완료!")
+def check_new_data(**context):
+    """신규 파일 수를 조회. 0이면 False 를 반환하여 하위 전체 SKIP."""
+    # 데모: 짝수 날짜에는 신규 데이터가 있다고 가정 (결정적 검증용)
+    new_file_count = 5 if context["data_interval_start"].day % 2 == 0 else 0
+    print(f"🔍 [ShortCircuit] 신규 파일 {new_file_count}건")
+    proceed = new_file_count > 0
+    print("  🟢 진행" if proceed else "  🛑 신규 데이터 없음 → 하위 태스크 전부 SKIP")
+    return proceed
+
+
+def process(**context):
+    print("⚙️ [Process] 신규 데이터 처리 및 마트 적재")
+
+
+with DAG(
+    dag_id="shortcircuit_gate",
+    default_args=default_args,
+    description="ShortCircuitOperator 조기 차단 게이트",
+    schedule="@daily",
+    start_date=datetime(2026, 8, 1),
+    catchup=False,
+    tags=["level1", "branching", "shortcircuit"],
+) as dag:
+
+    gate = ShortCircuitOperator(task_id="check_new_data", python_callable=check_new_data)
+    run = PythonOperator(task_id="process_data", python_callable=process)
+    done = EmptyOperator(task_id="done")
+
+    gate >> run >> done
+
 
 if __name__ == "__main__":
-    main()
+    print(f"✅ DAG 생성 완료: {dag.dag_id}")

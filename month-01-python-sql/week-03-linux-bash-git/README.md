@@ -46,10 +46,10 @@ Linux 쉘 환경에서 파일 스트림을 조합하여 대용량 텍스트 로�
 * 📄 [01_file_pipeline.sh](./level-01-linux-basics/01_file_pipeline.sh)
   * **설명:** 웹 액세스 로그에서 HTTP 상태 코드별 발생 횟수 및 상위 트래픽 IP를 추출하고 5xx 서버 에러를 필터링합니다.
   * **실행:** `bash ./level-01-linux-basics/01_file_pipeline.sh`
-* 📄 [02_permissions_users.sh](../week-03-linux-basics/02_permissions_users.sh)
+* 📄 [02_permissions_users.sh](./level-01-linux-basics/02_permissions_users.sh)
   * **설명:** DB 비밀번호 환경파일(`600`)과 데이터 파일(`644`)의 권한을 변경하고 `stat`으로 검증합니다.
   * **실행:** `bash ./level-01-linux-basics/02_permissions_users.sh`
-* 📄 [03_process_monitor.sh](../week-03-linux-basics/03_process_monitor.sh)
+* 📄 [03_process_monitor.sh](./level-01-linux-basics/03_process_monitor.sh)
   * **설명:** 백그라운드(`&`)로 작업을 실행하고 PID를 추적하며, 지연 프로세스를 안전하게 종료(`kill -15`)합니다.
   * **실행:** `bash ./level-01-linux-basics/03_process_monitor.sh`
 

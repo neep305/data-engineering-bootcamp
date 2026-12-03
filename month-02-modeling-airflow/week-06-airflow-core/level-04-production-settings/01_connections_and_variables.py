@@ -1,59 +1,52 @@
 #!/usr/bin/env python3
 """
-Week 06 - Level 4 - 실습 01: Airflow Connection & Variable 및 환경변수 주입 모범 패턴
+Week 06 - Level 4 - 실습 01: Connection & Variable 로 비밀정보 하드코딩 방지
+
+- Variable/Connection 조회는 반드시 **태스크 실행 시점(콜러블 내부)** 에서 수행해야 합니다.
+  DAG 최상위(top-level)에서 조회하면 매 파싱마다 메타DB를 때려 스케줄러가 느려집니다.
+- 값은 코드에 두지 않고 환경변수(AIRFLOW_VAR_*, AIRFLOW_CONN_*) 또는 메타스토어로 주입합니다.
+
+검증:
+  export AIRFLOW_VAR_BATCH_SIZE=20000
+  export AIRFLOW_CONN_POSTGRES_DW='postgresql://de_etl_user:secret@dw.internal:5432/analytics'
+  airflow tasks test connections_and_variables read_config 2026-08-30
 """
-import os
-import json
+from datetime import datetime, timedelta
 
-class AirflowConfigManager:
-    """Airflow UI / CLI / 환경변수를 통합 조회하는 설정 관리자"""
-    _vars = {
-        "BATCH_SIZE": "5000",
-        "ENABLE_DATA_QUALITY_CHECK": "true"
-    }
+from airflow import DAG
+from airflow.operators.python import PythonOperator
 
-    _conns = {
-        "postgres_dw": {
-            "conn_type": "postgres",
-            "host": "dw.internal.company.net",
-            "schema": "analytics",
-            "login": "de_etl_user",
-            "port": 5432
-        }
-    }
+default_args = {"owner": "data_engineer", "retries": 1, "retry_delay": timedelta(minutes=1)}
 
-    @classmethod
-    def get_variable(cls, key: str, default_val: str = None) -> str:
-        # 환경변수 AIRFLOW_VAR_<KEY> 우선 조회
-        env_key = f"AIRFLOW_VAR_{key.upper()}"
-        if env_key in os.environ:
-            print(f"🔒 [Env Override] Variable '{key}' 환경변수({env_key})에서 로드")
-            return os.environ[env_key]
-        return cls._vars.get(key, default_val)
 
-    @classmethod
-    def get_connection(cls, conn_id: str) -> dict:
-        return cls._conns.get(conn_id, {})
+def read_config(**context):
+    from airflow.hooks.base import BaseHook
+    from airflow.models import Variable
 
-def main():
-    print("=" * 70)
-    print("🚀 [Connections & Variables] 비밀정보 하드코딩 방지 및 환경변수 주입")
-    print("=" * 70)
+    # AIRFLOW_VAR_BATCH_SIZE 환경변수 또는 메타스토어에서 조회, 없으면 기본값
+    batch_size = Variable.get("BATCH_SIZE", default_var="5000")
+    print(f"📌 Variable BATCH_SIZE = {batch_size}")
 
-    # 1. Variable 조회
-    batch_size = AirflowConfigManager.get_variable("BATCH_SIZE")
-    print(f"📌 BATCH_SIZE 설정값: {batch_size}")
+    try:
+        conn = BaseHook.get_connection("postgres_dw")
+        print(f"🔌 Connection postgres_dw = {conn.login}@{conn.host}:{conn.port}/{conn.schema}")
+    except Exception as e:  # 연결이 등록되지 않은 로컬 환경 대비
+        print(f"ℹ️ Connection 'postgres_dw' 미등록: {e}")
+        print("   👉 등록: export AIRFLOW_CONN_POSTGRES_DW='postgresql://user:pw@host:5432/db'")
 
-    # 2. Connection 조회 (비밀번호 및 호스트 정보 격리)
-    conn = AirflowConfigManager.get_connection("postgres_dw")
-    print(f"🔌 PostgreSQL DW 접속 정보 (암호화 보관): {conn['login']}@{conn['host']}:{conn['port']}/{conn['schema']}")
 
-    # 3. 환경변수 오버라이드 테스트
-    os.environ["AIRFLOW_VAR_BATCH_SIZE"] = "20000"
-    overridden = AirflowConfigManager.get_variable("BATCH_SIZE")
-    print(f"⚡ 프로덕션 환경변수 오버라이드 적용 결과: {overridden}")
+with DAG(
+    dag_id="connections_and_variables",
+    default_args=default_args,
+    description="Connection/Variable 안전 조회 패턴",
+    schedule="@daily",
+    start_date=datetime(2026, 8, 1),
+    catchup=False,
+    tags=["level4", "production", "secrets"],
+) as dag:
 
-    print("\n🎉 Level 4 - 01 실습 완료!")
+    PythonOperator(task_id="read_config", python_callable=read_config)
+
 
 if __name__ == "__main__":
-    main()
+    print(f"✅ DAG 생성 완료: {dag.dag_id}")

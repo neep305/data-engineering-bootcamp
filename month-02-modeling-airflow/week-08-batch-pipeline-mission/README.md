@@ -4,6 +4,38 @@
 > 2개월 차(차원 모델링, SCD Type 2, Airflow DAG, 스케줄링, 장애 방어)에서 학습한 모든 지식을 집대성하여, **실제 프로덕션 수준의 엔터프라이즈 배치 파이프라인**을 완성합니다.  
 > 본 가이드는 **원천 데이터 수집 & 스키마 검증(Level 1)**부터 **차원(SCD2) & 팩트 증분 멱등 적재(Level 2)**, **데이터 품질 검증 & 이상치 모니터링(Level 3)**, **Airflow DAG + DW E2E 통합 프로젝트(Level 4)**까지 난이도별 4단계로 구성되어 있습니다.  
 > **모든 레벨에는 각각 3개씩, 총 12개의 실제 독립 실행 가능한 모듈 및 원클릭 검증 스크립트가 제공됩니다.**
+> **✅ Level 1~3 은 재사용 가능한 파이프라인 로직 모듈이며, Level 4 는 이 로직을 오케스트레이션하는 진짜 Apache Airflow 2.9.3 DAG 입니다. 실제 PostgreSQL DW(Docker) 를 대상으로 end-to-end 실행되어 모든 태스크가 SUCCESS 로 검증되었습니다.**
+
+---
+
+## ⚙️ 실습 환경 설정 (Setup)
+
+Level 4 종합 미션은 실제 Airflow DAG(`month2_enterprise_batch_pipeline`)가 각 단계를 개별 태스크로
+오케스트레이션합니다: `stage_and_validate → load_dim_scd2 → load_fact_incremental → quality_gate
+→ volume_anomaly → audit_log`. 데이터 품질 게이트는 실패 시 실제 `AirflowException` 을 던져 태스크를
+FAILED 로 만듭니다. DW 백엔드는 `MONTH2_PG_DSN` 지정 시 실제 PostgreSQL, 미지정 시 sqlite 로 동작합니다.
+
+```bash
+# 1) 가상환경 + Airflow 설치 (공식 constraints 필수)
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt \
+  --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.3/constraints-3.12.txt"
+
+# 2) 원클릭 E2E: PostgreSQL DW 기동 → Airflow DAG end-to-end 실행 → 결과/감사로그 조회
+bash level-04-production-e2e/run_e2e_mission.sh 2026-08-30
+
+# --- 또는 수동 검증 ---
+export MONTH2_PG_DSN="host=localhost port=5435 dbname=analytics_dw user=de_user password=de_password123"
+export AIRFLOW_HOME="$(pwd)/.airflow_home" AIRFLOW__CORE__LOAD_EXAMPLES=False
+export AIRFLOW__CORE__DAGS_FOLDER="$(pwd)/level-04-production-e2e/dags"
+airflow db migrate
+airflow dags list-import-errors                                   # 파싱 오류 0건
+airflow dags test month2_enterprise_batch_pipeline 2026-08-30     # 전 태스크 SUCCESS
+```
+
+> 💡 품질 게이트를 실제로 실패시키려면 fact 테이블에 음수 금액 행을 넣고
+> `airflow tasks test month2_enterprise_batch_pipeline quality_gate 2026-08-30` 를 실행하면
+> `AirflowException: 품질 실패...` 로 태스크가 FAILED(exit 1) 됩니다.
 
 ---
 

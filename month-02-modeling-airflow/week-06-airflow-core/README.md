@@ -4,6 +4,41 @@
 > 데이터 엔지니어링 파이프라인의 표준 오케스트레이터인 **Apache Airflow**의 기본 아키텍처와 DAG 작성 모범 패턴을 익힙니다.  
 > 본 가이드는 **기본 DAG & 오퍼레이터 구조(Level 1)**부터 **TaskFlow API & XCom 데이터 교환(Level 2)**, **스케줄링, Logical Date & Backfill(Level 3)**, **Connection/Variable 보안 & 장애 알림 콜백(Level 4)**까지 단계별로 체계화되어 있습니다.  
 > **모든 레벨에는 각각 3개씩, 총 12개의 실제 독립 실행 가능한 Python 스크립트 및 통합 검증 러너가 제공됩니다.**
+> **✅ 본 주차의 모든 `.py` 파일은 시뮬레이션이 아닌 진짜 Apache Airflow 2.9.3 DAG/Operator/TaskFlow 객체이며, `DagBag` 파싱 오류 0건으로 검증되었습니다.**
+
+---
+
+## ⚙️ 실습 환경 설정 (Setup)
+
+Airflow DAG는 유효한 `DAG`/`Operator`/`@task` 파이썬 객체로 선언되는 순간 "진짜"입니다. 스케줄러/웹서버 없이도 아래처럼 로컬 sqlite 백엔드만으로 파싱·단위 실행을 검증할 수 있습니다.
+
+```bash
+# 1) 격리된 가상환경 + Airflow 설치 (공식 constraints 필수)
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt \
+  --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.3/constraints-3.12.txt"
+
+# 2) 임시 AIRFLOW_HOME 지정 + 메타DB 부트스트랩 (sqlite, 수 초)
+export AIRFLOW_HOME="$(pwd)/.airflow_home"
+export AIRFLOW__CORE__LOAD_EXAMPLES=False
+export AIRFLOW__CORE__DAGS_FOLDER="$(pwd)"      # week-06 루트를 DAG 폴더로
+airflow db migrate
+
+# 3) 전체 DAG 파싱 오류 검증 (0건이어야 정상)
+airflow dags list-import-errors
+airflow dags list
+
+# 4) 단일 태스크 격리 실행 / 전체 DAG 1회 실행
+airflow tasks test logical_date_context render_incremental_sql 2026-08-30
+airflow dags test  taskflow_api_demo 2026-08-30          # XCom 자동 전달 확인
+airflow dags backfill -s 2026-08-01 -e 2026-08-04 catchup_backfill_demo  # 백필
+
+# 5) 원클릭 통합 검증 (실제 airflow CLI 호출)
+python level-04-production-settings/03_standalone_airflow_runner.py
+```
+
+> 💡 `airflow tasks test`는 개별 태스크만 격리 실행하므로 태스크 간 XCom은 보이지 않습니다.
+> 태스크 간 XCom 전달을 확인하려면 하나의 DagRun을 통째로 실행하는 `airflow dags test`를 사용하세요.
 
 ---
 

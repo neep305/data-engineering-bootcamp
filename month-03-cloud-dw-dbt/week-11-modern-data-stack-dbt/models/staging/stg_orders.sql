@@ -8,7 +8,7 @@ WITH source AS (
         order_date,
         status,
         amount_cents / 100.0 AS amount_usd
-    FROM raw_orders
+    FROM {{ ref('raw_orders') }}
 )
 
 SELECT 
@@ -18,4 +18,4 @@ SELECT
     status,
     amount_usd
 FROM source
-WHERE status != 'cancelled';
+WHERE status != 'cancelled'

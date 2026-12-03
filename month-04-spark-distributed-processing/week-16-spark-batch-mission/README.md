@@ -60,6 +60,38 @@
 
 ---
 
+## ⚙️ 실행 환경 설정
+
+> 본 미션의 **기본(default) 경로는 실제 PySpark를 `SparkSession.builder.master("local[*]")`로 구동**하며 Docker/클러스터가 전혀 필요 없습니다.
+
+```bash
+# 1) Java 설치 확인 (Spark 3.5.x는 Java 8/11/17 지원)
+java -version
+
+# 2) 의존성 설치
+pip install -r requirements.txt
+
+# 3) 레벨별 실행
+python level-01-distributed-ingest/run.py
+python level-02-skew-resilient-mart/run.py
+python level-03-distributed-quality/run.py
+
+# 4) Level 4 종합 미션 (Ingest → Broadcast Join → RFM Mart → DQ Gate)
+bash level-04-production-e2e/run_e2e_spark_mission.sh
+```
+
+- 각 단계에는 `assert` 기반 데이터 품질/실행 검증이 포함되어, 파이프라인이 조용히 깨지지 않고 즉시 실패합니다.
+
+### (선택) 실제 스탠드얼론 클러스터에 연결하기 — 고급
+기본 실습은 `local[*]`로 충분하지만, 실제 마스터/워커 분산 실행을 체험하려면 `level-04-production-e2e/docker-compose.yml`(bitnami/spark)로 클러스터를 띄운 뒤 엔진의 마스터를 `spark://localhost:7077`로 바꿔 제출할 수 있습니다.
+
+```bash
+docker compose -f level-04-production-e2e/docker-compose.yml up -d   # Spark master+worker
+# SparkSession.builder.master("spark://localhost:7077") 로 변경하여 제출
+```
+
+---
+
 ## 🛠️ 실습 과제
 
 1. **[Level 1 과제]** [01_distributed_raw_ingest.py](./level-01-distributed-ingest/01_distributed_raw_ingest.py)에서 생성할 파티션 수를 8개로 늘리고 병렬 청크 생성을 테스트하세요.

@@ -4,6 +4,41 @@
 > 복잡한 엔터프라이즈 환경에서 요구되는 **조건부 동적 분기, 크로스 DAG 센서, 동적 DAG 팩토리(Dynamic DAGs), 컨테이너 격리 실행(Docker/K8s)** 기법을 마스터합니다.  
 > 본 가이드는 **조건부 분기 & TriggerRule(Level 1)**부터 **센서 & Deferrable Operator(Level 2)**, **YAML 기반 Dynamic DAG & Task Mapping(Level 3)**, **DockerOperator & K8sPodOperator 격리 설계(Level 4)**까지 단계별로 체계화되어 있습니다.  
 > **모든 레벨에는 각각 3개씩, 총 12개의 실제 독립 실행 가능한 Python/YAML 스크립트 및 통합 검증 러너가 제공됩니다.**
+> **✅ 본 주차의 모든 `.py` 파일은 진짜 Apache Airflow 2.9.3 객체(BranchPythonOperator/ShortCircuitOperator/FileSensor/ExternalTaskSensor/Deferrable/동적 DAG 팩토리/`.expand()`/DockerOperator/KubernetesPodOperator)이며 `DagBag` 파싱 오류 0건으로 검증되었습니다.**
+
+---
+
+## ⚙️ 실습 환경 설정 (Setup)
+
+```bash
+# 1) 가상환경 + Airflow(+프로바이더) 설치 (공식 constraints 필수)
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt \
+  --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.3/constraints-3.12.txt"
+
+# 2) 임시 AIRFLOW_HOME + 메타DB
+export AIRFLOW_HOME="$(pwd)/.airflow_home"
+export AIRFLOW__CORE__LOAD_EXAMPLES=False
+export AIRFLOW__CORE__DAGS_FOLDER="$(pwd)"      # week-07 루트
+airflow db migrate
+
+# 3) 파싱 오류 검증 + 동적 팩토리 DAG 등록 확인
+airflow dags list-import-errors
+airflow dags list | grep _pipeline   # 팩토리가 생성한 파이프라인 DAG 확인
+
+# 4) 실제 동작 검증 (분기/트리거룰/태스크매핑)
+airflow dags test branch_source_selection 2026-08-30    # 선택 경로 실행, 나머지 SKIPPED
+airflow dags test trigger_rule_demo 2026-08-30           # 상위 실패에도 cleanup(all_done) 실행
+airflow dags test dynamic_task_mapping_demo 2026-08-30    # .expand() 매핑 인스턴스 병렬 실행
+
+# 5) 원클릭 통합 검증
+python level-04-container-operators/03_production_advanced_runner.py
+```
+
+> 💡 **Level 4(Docker/K8s) 검증 방식:** DockerOperator/KubernetesPodOperator 는 실제 도커 데몬·K8s
+> 클러스터가 있어야 라이브 실행됩니다. 본 커리큘럼에서는 **DAG 파싱 정합성(`DagBag` import 오류 0건 +
+> 오퍼레이터 스펙 유효성)** 으로 검증합니다. 이는 클러스터 없이 컨테이너 오퍼레이터를 작성/리뷰하는
+> 실무의 정당한 표준 방식입니다(라이브 실행이 아님을 명시).
 
 ---
 

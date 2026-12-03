@@ -3,7 +3,32 @@
 > **💡 학습 가이드**  
 > 모던 데이터 스택(Modern Data Stack)의 핵심 변환 엔진인 **dbt (data build tool)**의 디렉터리 아키텍처, 계보(Lineage) 관리, Jinja 매크로, 데이터 품질 테스트 및 증분 모델(Incremental Strategy)을 마스터합니다.  
 > 본 가이드는 **프로젝트 구조 & Staging 모델(Level 1)**부터 **Intermediate/Marts 모델 & 매크로(Level 2)**, **Generic/Singular 데이터 품질 테스트(Level 3)**, **Incremental Merge 전략 & 자동화 오케스트레이터(Level 4)**까지 단계별로 체계화되어 있습니다.  
-> **모든 레벨에는 실제 dbt 모델 SQL, 매크로, 스키마 정의 및 Python 시뮬레이션 러너가 제공됩니다.**
+> **모든 레벨은 실제 `dbt` CLI로 동작합니다.** 러너 스크립트는 SQL을 재구현하지 않고 `dbt seed / run / test / docs generate`를 그대로 호출하므로, `models/` 아래 SQL을 수정하면 러너 출력이 실제로 바뀝니다.
+
+---
+
+## ⚙️ 환경 설정 (dbt + DuckDB)
+
+로컬 파일 기반 **DuckDB** 어댑터를 사용하므로 **Docker나 클라우드 계정이 필요 없습니다.** (`week11.duckdb` 파일 1개로 동작)
+
+```bash
+# 1. dbt-core + dbt-duckdb 설치
+pip install -r requirements.txt
+
+# 2. 시드 데이터 로드 (seeds/raw_orders.csv, seeds/raw_events.csv → DuckDB)
+dbt seed --profiles-dir .
+
+# 3. 모델 빌드 (staging → intermediate → marts)
+dbt run --profiles-dir .
+
+# 4. 데이터 품질 테스트
+dbt test --profiles-dir .
+
+# 5. 데이터 카탈로그 & Lineage 문서 생성
+dbt docs generate --profiles-dir .
+```
+
+> 각 레벨의 Python 러너(`python level-01-dbt-basics/run_dbt_demo.py` 등)는 내부적으로 위 `dbt` 명령을 `subprocess`로 실행하고 DuckDB 결과를 조회해 보여줍니다. `models/staging/stg_orders.sql`을 편집한 뒤 러너를 다시 실행하면 변경이 그대로 반영됩니다.
 
 ---
 

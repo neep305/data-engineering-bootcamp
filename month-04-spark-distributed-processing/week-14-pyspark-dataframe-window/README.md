@@ -62,11 +62,32 @@
 
 ---
 
+## ⚙️ 실행 환경 설정
+
+> 본 주차의 모든 스크립트는 **실제 PySpark**를 `SparkSession.builder.master("local[*]")`로 구동합니다. (Docker/클러스터 불필요)
+> Level 4의 `@pandas_udf`는 Apache Arrow 직렬화를 사용하므로 `pandas`/`pyarrow`가 필요합니다.
+
+```bash
+# 1) Java 설치 확인 (Spark 3.5.x는 Java 8/11/17 지원)
+java -version
+
+# 2) 의존성 설치 (pyspark + pandas + pyarrow)
+pip install -r requirements.txt
+
+# 3) 실행 예시
+python level-02-window-functions/03_window_runner.py
+python level-04-vectorized-udf/03_udf_benchmark_runner.py   # Week 14 전체 검증
+```
+
+- 모든 스크립트에는 `assert` 기반 자가 검증이 포함되어, 학습자가 코드를 수정하다 오류를 내면 즉시 감지됩니다.
+
+---
+
 ## 🛠️ 실습 과제
 
 1. **[Level 1 과제]** [02_dataframe_transformations.py](./level-01-dataframe-basics/02_dataframe_transformations.py)에 국가별 부가세(`tax_rate`: KR=0.1, US=0.08)를 반영한 최종 결제액(`final_amount`) 컬럼을 추가하세요.
 2. **[Level 2 과제]** [02_running_cumulative_aggregates.py](./level-02-window-functions/02_running_cumulative_aggregates.py)에서 최근 7일 간의 이동합계(Moving Sum)를 계산하는 Window 프레임을 구성하세요.
-3. **[Level 3 과제]** [02_explode_flatten_analytics.py](../week-14-spark-distributed-processing/week-14-pyspark-dataframe-window/level-03-complex-types/02_explode_flatten_analytics.py)에서 배열의 인덱스 번호까지 함께 추출하는 `posexplode()` 연산을 구현하세요.
+3. **[Level 3 과제]** [02_explode_flatten_analytics.py](./level-03-complex-types/02_explode_flatten_analytics.py)에서 배열의 인덱스 번호까지 함께 추출하는 `posexplode()` 연산을 구현하세요.
 4. **[Level 4 과제]** 일반 Python UDF와 Pandas Vectorized UDF의 성능 차이가 발생하는 이유를 Apache Arrow 메모리 레이아웃 관점에서 서술하세요.
 
 ---

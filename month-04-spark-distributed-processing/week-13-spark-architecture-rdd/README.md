@@ -62,6 +62,27 @@
 
 ---
 
+## ⚙️ 실행 환경 설정
+
+> 본 주차의 모든 스크립트는 **실제 PySpark**를 `SparkSession.builder.master("local[*]")`로 구동합니다. (Docker/클러스터 불필요)
+
+```bash
+# 1) Java 설치 확인 (Spark 3.5.x는 Java 8/11/17 지원)
+java -version
+
+# 2) 의존성 설치
+pip install -r requirements.txt
+
+# 3) 실행 예시
+python level-01-rdd-basics/03_rdd_runner.py
+python level-04-spark-memory-debugging/03_spark_core_master_runner.py   # Week 13 전체 검증
+```
+
+- `local[*]`도 실제 Catalyst 옵티마이저 / 실제 셔플 / 실제 `.explain()`이 동작하는 **진짜 Spark**입니다.
+- 모든 스크립트에는 `assert` 기반 자가 검증이 포함되어, 학습자가 코드를 수정하다 오류를 내면 즉시 감지됩니다.
+
+---
+
 ## 🛠️ 실습 과제
 
 1. **[Level 1 과제]** [01_spark_context_rdd_basics.py](./level-01-rdd-basics/01_spark_context_rdd_basics.py)에 짝수만 필터링한 후 제곱(`x**2`)하여 합산(`sum()`)하는 파이프라인을 작성하세요.

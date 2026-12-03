@@ -1,6 +1,6 @@
 -- level-02-dbt-transform/models/marts/fct_cloud_revenue_daily.sql
 WITH sales AS (
-    SELECT * FROM stg_cloud_sales
+    SELECT * FROM {{ ref('stg_cloud_sales') }}
 )
 
 SELECT 
@@ -10,4 +10,4 @@ SELECT
     ROUND(SUM(amount_usd), 2) AS total_revenue_usd,
     ROUND(AVG(amount_usd), 2) AS avg_ticket_usd
 FROM sales
-GROUP BY sale_date, country;
+GROUP BY sale_date, country

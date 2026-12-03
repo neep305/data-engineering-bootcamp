@@ -1,30 +1,18 @@
 {
-  "LambdaFunctionConfigurations": [
+  "_comment": "02_event_processor_lambda.py 가 put_bucket_notification_configuration 으로 실제 적용하는 구성의 참고 명세. raw_events/*.parquet 의 생성/삭제 이벤트를 SQS 큐로 라우팅한다.",
+  "QueueConfigurations": [
     {
-      "Id": "TriggerETLOnNewParquetUpload",
-      "LambdaFunctionArn": "arn:aws:lambda:ap-northeast-2:123456789012:function:DataLakeIngestProcessor",
-      "Events": ["s3:ObjectCreated:*"],
+      "Id": "IngestParquetToSQS",
+      "QueueArn": "arn:aws:sqs:us-east-1:000000000000:de-lakehouse-ingest-events",
+      "Events": ["s3:ObjectCreated:*", "s3:ObjectRemoved:*"],
       "Filter": {
         "Key": {
           "FilterRules": [
-            {
-              "Name": "prefix",
-              "Value": "raw_events/"
-            },
-            {
-              "Name": "suffix",
-              "Value": ".parquet"
-            }
+            {"Name": "prefix", "Value": "raw_events/"},
+            {"Name": "suffix", "Value": ".parquet"}
           ]
         }
       }
-    }
-  ],
-  "QueueConfigurations": [
-    {
-      "Id": "DeadLetterQueueOnBadUpload",
-      "QueueArn": "arn:aws:sqs:ap-northeast-2:123456789012:dead-letter-dlq",
-      "Events": ["s3:ObjectRemoved:*"]
     }
   ]
 }

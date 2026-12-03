@@ -1,35 +1,56 @@
 #!/usr/bin/env python3
 """
-Week 06 - Level 1 - 실습 03: Airflow Task Test 시뮬레이터 (단일 태스크 단위 디버깅)
+Week 06 - Level 1 - 실습 03: `airflow tasks test`로 단일 태스크만 격리 디버깅하기
+
+`airflow tasks test`는 스케줄러/메타DB DagRun 없이 **단일 TaskInstance만 즉시 실행**하여
+로컬에서 태스크 로직을 빠르게 디버깅하는 실무 표준 명령입니다. XCom은 실제로 push 되지만
+DagRun 상태에는 커밋되지 않습니다.
+
+실행 예시:
+  export AIRFLOW_HOME=~/airflow_scratch && airflow db migrate
+  airflow tasks test sales_daily_pipeline extract_sales 2026-08-30
+  airflow tasks test sales_daily_pipeline transform_sales 2026-08-30
 """
-import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
-def simulate_task_test(dag_id: str, task_id: str, logical_date: str):
-    print("=" * 70)
-    print(f"🧪 [Airflow CLI Test Sim] airflow tasks test {dag_id} {task_id} {logical_date}")
-    print("=" * 70)
-    print(f"📅 [Logical Date]      : {logical_date}")
-    print(f"⚙️ [DAG ID / Task ID] : {dag_id} / {task_id}")
-    print("⏳ Task 인스턴스 초기화 중 (DB 메타스토어 종속성 없이 격리 실행)...")
-    
-    t0 = time.perf_counter()
-    # Mock Task 실행 로직
-    if task_id == "extract_sales":
-        print("  📥 [Task Execution] 원천 데이터베이스 연결 및 5,000건 추출 성공")
-    elif task_id == "transform_sales":
-        print("  🧹 [Task Execution] Null값 제거 및 비즈니스 마트 집계 변환 성공")
-    else:
-        print(f"  ⚡ [Task Execution] 태스크 '{task_id}' 실행 완료")
+from airflow import DAG
+from airflow.operators.python import PythonOperator
 
-    elapsed_ms = (time.perf_counter() - t0) * 1000
-    print(f"✅ [SUCCESS] Task '{task_id}' 완료! (소요 시간: {elapsed_ms:.2f}ms)")
-    print("💡 실무 팁: 전체 DAG를 돌리지 않고 개별 태스크만 빠르게 디버깅할 때 'tasks test'를 사용합니다.")
+default_args = {
+    "owner": "data_engineer",
+    "retries": 1,
+    "retry_delay": timedelta(minutes=1),
+}
 
-def main():
-    simulate_task_test("sales_daily_pipeline", "extract_sales", "2026-08-30")
-    simulate_task_test("sales_daily_pipeline", "transform_sales", "2026-08-30")
-    print("\n🎉 Level 1 - 03 실습 완료!")
+
+def extract_sales(**context):
+    ds = context["ds"]
+    print(f"📥 [extract_sales] logical_date={ds} 기준 원천 DB에서 5,000건 추출 성공")
+    return 5000
+
+
+def transform_sales(**context):
+    # 선행 태스크가 push 한 XCom 값을 pull (tasks test 로도 실제 동작)
+    row_count = context["ti"].xcom_pull(task_ids="extract_sales")
+    print(f"🧹 [transform_sales] {row_count}건 Null 제거 및 마트 집계 변환 성공")
+
+
+with DAG(
+    dag_id="sales_daily_pipeline",
+    default_args=default_args,
+    description="airflow tasks test 격리 디버깅 데모 DAG",
+    schedule="@daily",
+    start_date=datetime(2026, 8, 1),
+    catchup=False,
+    tags=["level1", "basics", "tasks-test"],
+) as dag:
+
+    extract = PythonOperator(task_id="extract_sales", python_callable=extract_sales)
+    transform = PythonOperator(task_id="transform_sales", python_callable=transform_sales)
+
+    extract >> transform
+
 
 if __name__ == "__main__":
-    main()
+    print(f"✅ DAG 생성 완료: {dag.dag_id}")
+    print("   👉 검증: airflow tasks test sales_daily_pipeline extract_sales 2026-08-30")

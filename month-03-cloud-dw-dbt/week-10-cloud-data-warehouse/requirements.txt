@@ -1,0 +1,9 @@
+# Week 10 - Cloud Data Warehouse 실습 의존성
+# Level 1 & 3 은 BigQuery, Level 2 & 4 는 Snowflake 를 사용합니다.
+# 필요한 커넥터만 골라 설치해도 됩니다.
+
+# --- Snowflake (Level 2: External Tables/COPY INTO, Level 4: Time Travel/Clone) ---
+snowflake-connector-python==3.12.3
+
+# --- Google BigQuery (Level 1: Partition/Cluster, Level 3: Cost Optimization) ---
+google-cloud-bigquery==3.25.0

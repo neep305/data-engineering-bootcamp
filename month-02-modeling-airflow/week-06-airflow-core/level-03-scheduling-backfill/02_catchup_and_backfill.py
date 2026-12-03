@@ -1,43 +1,44 @@
 #!/usr/bin/env python3
 """
-Week 06 - Level 3 - 실습 02: Catchup=False 설정과 CLI Backfill 시뮬레이터
+Week 06 - Level 3 - 실습 02: catchup 과 CLI Backfill 실제 동작
+
+이 파일은 **catchup=True + 과거 start_date** 로 설정된 실제 DAG 입니다.
+따라서 `airflow dags backfill` 명령으로 과거 특정 구간의 DagRun 을 실제로 생성/실행할 수 있습니다.
+
+검증 (실제 여러 개의 과거 DagRun 이 SUCCESS 로 생성됨):
+  airflow dags backfill -s 2026-08-01 -e 2026-08-04 catchup_backfill_demo
+  airflow dags list-runs -d catchup_backfill_demo
+
+⚠️ 프로덕션 신규 배포 시에는 과거 DagRun 폭주를 막기 위해 catchup=False 를 기본으로 하고,
+   과거 복구가 필요할 때만 위 backfill 명령으로 구간을 통제 실행하는 것이 표준입니다.
 """
 from datetime import datetime, timedelta
 
-def simulate_backfill(dag_id: str, start_date: datetime, end_date: datetime, is_catchup: bool):
-    print("=" * 75)
-    print(f"🚀 [Catchup & Backfill Simulator] DAG='{dag_id}' (catchup={is_catchup})")
-    print("=" * 75)
-    print(f"📌 DAG start_date: {start_date.strftime('%Y-%m-%d')}")
-    print(f"📌 현재 시스템 시각 : {end_date.strftime('%Y-%m-%d')}")
+from airflow import DAG
+from airflow.operators.python import PythonOperator
 
-    days_diff = (end_date - start_date).days
+default_args = {"owner": "data_engineer", "retries": 1, "retry_delay": timedelta(minutes=1)}
 
-    if is_catchup:
-        print(f"\n⚠️ [위험] catchup=True 상태입니다! 과거 {days_diff}일 치의 모든 DagRun({days_diff}개)이 한 번에 트리거됩니다.")
-        for d in range(min(days_diff, 5)):
-            target = start_date + timedelta(days=d)
-            print(f"  🔥 [폭풍 실행] DagRun 트리거 -> logical_date={target.strftime('%Y-%m-%d')}")
-        if days_diff > 5:
-            print(f"  ... 외 {days_diff - 5}개 과거 실행 인스턴스가 동시 폭주하여 DB/클러스터 마비 위험!")
-    else:
-        print(f"\n✅ [안전] catchup=False 상태입니다. 과거 {days_diff}일 치를 무시하고 가장 최근 1개 주기만 실행합니다.")
-        print(f"  🟢 [정상 실행] 오직 최신 주기만 트리거 -> logical_date={(end_date - timedelta(days=1)).strftime('%Y-%m-%d')}")
 
-    print("\n🛠️ [올바른 과거 데이터 복구: CLI Backfill 명령어 사용]")
-    print(f"  👉 airflow dags backfill -s {start_date.strftime('%Y-%m-%d')} -e {(start_date + timedelta(days=3)).strftime('%Y-%m-%d')} --reset-dagruns {dag_id}")
+def process_partition(**context):
+    ds = context["ds"]
+    print(f"🟢 [Backfill Run] logical_date={ds} 파티션 처리 완료 (멱등)")
 
-def main():
-    start = datetime(2026, 1, 1)
-    now = datetime(2026, 8, 30)
 
-    # 1. 잘못된 catchup=True 시뮬레이션
-    simulate_backfill("sales_pipeline_bad", start, now, is_catchup=True)
-    print("\n" + "="*75 + "\n")
-    # 2. 올바른 catchup=False 시뮬레이션
-    simulate_backfill("sales_pipeline_good", start, now, is_catchup=False)
+with DAG(
+    dag_id="catchup_backfill_demo",
+    default_args=default_args,
+    description="catchup=True + 과거 start_date 로 CLI backfill 데모",
+    schedule="@daily",
+    start_date=datetime(2026, 8, 1),
+    catchup=True,  # backfill 데모를 위해 의도적으로 True (프로덕션 기본은 False 권장)
+    max_active_runs=1,  # 과거 구간을 순차 실행하여 폭주 방지
+    tags=["level3", "backfill"],
+) as dag:
 
-    print("\n🎉 Level 3 - 02 실습 완료!")
+    run = PythonOperator(task_id="process_partition", python_callable=process_partition)
+
 
 if __name__ == "__main__":
-    main()
+    print(f"✅ DAG 생성 완료: {dag.dag_id} (catchup={dag.catchup}, max_active_runs={dag.max_active_runs})")
+    print("   👉 검증: airflow dags backfill -s 2026-08-01 -e 2026-08-04 catchup_backfill_demo")

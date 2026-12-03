@@ -3,7 +3,29 @@
 > **💡 학습 가이드**  
 > 3개월 차(AWS S3/IAM 보안, Cloud DW 파티셔닝/비용 최적화, dbt 변환 및 테스트)에서 학습한 모든 기술을 결합하여, **엔터프라이즈급 Cloud ELT 파이프라인**을 완성합니다.  
 > 본 가이드는 **Cloud Storage ➔ Staging Ingestion(Level 1)**부터 **dbt Core Marts Transform(Level 2)**, **Source Freshness & Data Observability(Level 3)**, **Cloud ELT E2E 프로젝트(Level 4)**까지 단계별로 체계화되어 있습니다.  
-> **모든 레벨에는 실제 코드, DDL, 모델 SQL 및 원클릭 검증 스크립트가 제공됩니다.**
+> **모든 레벨에는 실제 코드, DDL, 모델 SQL 및 원클릭 검증 스크립트가 제공됩니다.** 특히 Level 2(dbt Transform)는 실제 `dbt` CLI + DuckDB로 동작하므로, `models/` SQL을 수정하면 러너 출력이 실제로 바뀝니다.
+
+---
+
+## ⚙️ 환경 설정 (Level 2 dbt + DuckDB)
+
+Level 2 dbt 변환은 로컬 파일 기반 **DuckDB** 어댑터를 사용하며 **Docker나 클라우드 계정이 필요 없습니다.** (`week12.duckdb` 파일 1개로 동작)
+
+```bash
+cd level-02-dbt-transform
+
+# 1. dbt-core + dbt-duckdb 설치
+pip install -r requirements.txt
+
+# 2. 시드 데이터 로드 → dbt 변환 → 마트 확인 (러너가 dbt seed/run을 실제 호출)
+python run.py
+
+# 또는 dbt CLI를 직접 실행
+dbt seed --profiles-dir .
+dbt run  --profiles-dir .
+```
+
+> `models/staging/stg_cloud_sales.sql`(환율 환산 로직)을 편집한 뒤 `python run.py`를 다시 실행하면 `fct_cloud_revenue_daily` 마트 결과가 그대로 바뀝니다.
 
 ---
 

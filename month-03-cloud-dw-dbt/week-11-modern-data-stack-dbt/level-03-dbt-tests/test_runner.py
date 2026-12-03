@@ -1,51 +1,47 @@
 #!/usr/bin/env python3
 """
-Week 11 - Level 3: dbt test (Generic & Singular Tests) 실행 시뮬레이터
+Week 11 - Level 3: 데이터 품질 테스트 러너 (REAL dbt test)
+
+실제 `dbt test`를 실행하여 schema.yml의 Generic Tests(unique / not_null /
+accepted_values)와 tests/assert_total_amount_positive.sql Singular Test를
+DuckDB 상에서 검증합니다. 테스트 정의를 바꾸면 결과가 실제로 달라집니다.
 """
-import sqlite3
+import os
+import subprocess
+import sys
 
-def run_dbt_tests(conn):
-    print("=" * 75)
-    print("🧪 [dbt test Simulator] Generic & Singular Tests 실행")
-    print("=" * 75)
-    cur = conn.cursor()
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-    tests = [
-        ("Generic: unique(stg_orders.order_id)", "SELECT order_id FROM stg_orders GROUP BY order_id HAVING COUNT(*) > 1"),
-        ("Generic: not_null(stg_orders.order_id)", "SELECT * FROM stg_orders WHERE order_id IS NULL"),
-        ("Generic: accepted_values(stg_orders.status)", "SELECT * FROM stg_orders WHERE status NOT IN ('completed', 'pending', 'returned')"),
-        ("Singular: assert_total_amount_positive", "SELECT order_id, amount_usd FROM stg_orders WHERE amount_usd <= 0")
-    ]
 
-    all_passed = True
-    for test_name, query in tests:
-        cur.execute(query)
-        failed_rows = cur.fetchall()
-        if len(failed_rows) == 0:
-            print(f"  🟢 [PASS] {test_name}")
-        else:
-            all_passed = False
-            print(f"  ❌ [FAIL] {test_name} ➔ {len(failed_rows)}건 위반 데이터 검출: {failed_rows}")
+def run_dbt(args, check=True):
+    cmd = ["dbt"] + args + ["--profiles-dir", PROJECT_DIR]
+    print(f"\n$ {' '.join(cmd)} (cwd={PROJECT_DIR})\n")
+    result = subprocess.run(cmd, cwd=PROJECT_DIR, capture_output=True, text=True)
+    print(result.stdout)
+    if check and result.returncode != 0:
+        print(result.stderr, file=sys.stderr)
+        raise SystemExit(f"dbt {' '.join(args)} 실패 (exit {result.returncode})")
+    return result
 
-    print("-" * 75)
-    if all_passed:
-        print("🎉 모든 dbt 데이터 품질 테스트 통과 (0 errors)")
-    else:
-        print("🚨 일부 dbt 테스트가 실패했습니다.")
 
 def main():
-    conn = sqlite3.connect(":memory:")
-    cur = conn.cursor()
-    cur.execute("CREATE TABLE raw_orders (id INT, user_id TEXT, order_date TEXT, status TEXT, amount_cents INT)")
-    cur.executemany("INSERT INTO raw_orders VALUES (?, ?, ?, ?, ?)", [
-        (1, "U1", "2026-08-30", "completed", 50000),
-        (2, "U2", "2026-08-30", "pending", 80000)
-    ])
-    cur.execute("CREATE VIEW stg_orders AS SELECT id AS order_id, user_id, order_date, status, amount_cents / 100.0 AS amount_usd FROM raw_orders")
-    
-    run_dbt_tests(conn)
-    conn.close()
-    print("\n🎉 Level 3 dbt Tests 실습 완료!")
+    print("=" * 75)
+    print("🧪 [dbt test] Generic & Singular 데이터 품질 테스트 (실제 dbt CLI)")
+    print("=" * 75)
+
+    # 테스트 대상 모델이 존재하도록 먼저 seed + run
+    run_dbt(["seed", "--full-refresh"])
+    run_dbt(["run"])
+
+    # 실제 데이터 품질 테스트 (실패 시 exit code != 0)
+    result = run_dbt(["test"], check=False)
+
+    if result.returncode == 0:
+        print("\n🎉 모든 dbt 데이터 품질 테스트 통과 (0 errors)")
+    else:
+        print("\n🚨 일부 dbt 테스트가 실패했습니다. 위 로그의 위반 데이터를 확인하세요.")
+        raise SystemExit(result.returncode)
+
 
 if __name__ == "__main__":
     main()

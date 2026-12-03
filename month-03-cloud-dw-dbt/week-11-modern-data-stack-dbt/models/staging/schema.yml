@@ -12,7 +12,8 @@ models:
       - name: status
         tests:
           - accepted_values:
-              values: ['completed', 'pending', 'returned']
+              arguments:
+                values: ['completed', 'pending', 'returned']
       - name: amount_usd
         tests:
           - not_null

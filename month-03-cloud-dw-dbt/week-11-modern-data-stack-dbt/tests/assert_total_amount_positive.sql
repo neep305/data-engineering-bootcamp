@@ -6,4 +6,4 @@ SELECT
     order_id,
     amount_usd
 FROM {{ ref('stg_orders') }}
-WHERE amount_usd <= 0;
+WHERE amount_usd <= 0

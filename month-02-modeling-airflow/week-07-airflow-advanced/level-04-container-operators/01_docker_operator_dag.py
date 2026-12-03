@@ -1,30 +1,52 @@
 #!/usr/bin/env python3
 """
-Week 07 - Level 4 - 실습 01: DockerOperator 기반 패키지 충돌 방지 및 실행 환경 격리
+Week 07 - Level 4 - 실습 01: DockerOperator 로 패키지 충돌 완벽 격리
+
+DockerOperator 는 태스크를 Airflow 워커가 아닌 **독립 컨테이너**에서 실행합니다.
+무거운 ML 라이브러리나 특정 Python/C 의존성을 워커에 설치하지 않고 이미지로 격리합니다.
+(apache-airflow-providers-docker 필요)
+
+⚠️ 본 파일은 DAG 파싱/오퍼레이터 설정의 정합성으로 검증합니다(라이브 컨테이너 실행 아님).
+   실제 실행에는 docker 데몬과 docker_default 연결이 필요합니다. 이는 프로덕션에서
+   오퍼레이터를 작성/리뷰하는 표준적이고 정당한 방식입니다.
+검증:
+  airflow dags list | grep docker_isolated_ml_dag       # 등록 확인 (파싱 오류 0건)
 """
-import json
+from datetime import datetime, timedelta
 
-def simulate_docker_operator(image: str, command: str, environment: dict):
-    print("=" * 75)
-    print(f"🚀 [DockerOperator] 컨테이너 기반 격리 실행 -> Image: '{image}'")
-    print("=" * 75)
-    print(f"🐳 [Container Spec] Command    : {command}")
-    print(f"🔒 [Container Spec] Environment: {json.dumps(environment)}")
-    print("⏳ Docker 소켓(/var/run/docker.sock)을 통해 컨테이너 스폰 및 실행 중...")
-    
-    # 가상 컨테이너 실행 시뮬레이션
-    print("  📦 [Docker Log] Python 3.9 + 구버전 pandas 1.2 격리 환경 로드 완료")
-    print("  📦 [Docker Log] 레거시 통계 머신러닝 모델 추론 완료")
-    print("✅ [SUCCESS] 컨테이너가 성공적으로 종료(Exit 0)되고 호스트 리소스가 자동 정리되었습니다.")
-    print("💡 장점: Airflow 워커 환경에 무거운 패키지를 설치할 필요 없이 태스크별로 완전 독립된 Python 버전을 사용 가능합니다.")
+from docker.types import Mount
 
-def main():
-    simulate_docker_operator(
+from airflow import DAG
+from airflow.providers.docker.operators.docker import DockerOperator
+
+default_args = {"owner": "ml_platform", "retries": 2, "retry_delay": timedelta(minutes=3)}
+
+
+with DAG(
+    dag_id="docker_isolated_ml_dag",
+    default_args=default_args,
+    description="DockerOperator 컨테이너 격리 실행",
+    schedule="0 4 * * *",
+    start_date=datetime(2026, 8, 1),
+    catchup=False,
+    tags=["level4", "docker", "isolation"],
+) as dag:
+
+    run_inference = DockerOperator(
+        task_id="run_legacy_ml_inference",
         image="company-ml-model:v1.4.2",
-        command="python run_inference.py --input /data/input.parquet",
-        environment={"APP_ENV": "production", "BATCH_DATE": "2026-08-30"}
+        command="python run_inference.py --input /data/input.parquet --date {{ ds }}",
+        api_version="auto",
+        docker_url="unix://var/run/docker.sock",   # 호스트 docker 소켓
+        network_mode="bridge",
+        auto_remove="success",                       # 성공 시 컨테이너 자동 정리
+        mount_tmp_dir=False,
+        mounts=[Mount(source="/data/ml", target="/data", type="bind")],
+        environment={"APP_ENV": "production", "BATCH_DATE": "{{ ds }}"},
     )
-    print("\n🎉 Level 4 - 01 실습 완료!")
+
 
 if __name__ == "__main__":
-    main()
+    print(f"✅ DAG 생성 완료: {dag.dag_id}")
+    op = dag.get_task("run_legacy_ml_inference")
+    print(f"   image={op.image}, auto_remove={op.auto_remove}")

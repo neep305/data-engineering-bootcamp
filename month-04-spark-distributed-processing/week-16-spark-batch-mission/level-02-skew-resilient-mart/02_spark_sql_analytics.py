@@ -1,57 +1,75 @@
 #!/usr/bin/env python3
 """
-Week 16 - Level 2 - 실습 02: Spark SQL 기반 RFM 지표 및 Cohort 마트 쿼리
+Week 16 - Level 2 - 실습 02: Spark SQL 기반 RFM 세분화 (실제 PySpark)
+
+실제 Spark SQL로 fact_purchases 뷰를 만들고 frequency/monetary/recency + retention_days
+(첫/마지막 구매 간격)를 계산하여 RFM 세그먼트를 분류합니다.
 """
-import sqlite3
+from pyspark.sql import SparkSession
 
-def run_spark_sql_rfm():
+
+def build_spark(app_name: str) -> SparkSession:
+    spark = (
+        SparkSession.builder
+        .master("local[*]")
+        .appName(app_name)
+        .config("spark.ui.enabled", "false")
+        .config("spark.sql.shuffle.partitions", "8")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("ERROR")
+    return spark
+
+
+def main():
     print("=" * 75)
-    print("🚀 [Spark SQL Analytics] 분산 SQL을 활용한 RFM 고객 등급 세분화")
+    print("🚀 [Spark SQL Analytics] 분산 SQL 기반 RFM 세분화 (+ retention_days)")
     print("=" * 75)
 
-    conn = sqlite3.connect(":memory:")
-    cur = conn.cursor()
+    spark = build_spark("week16-l2-sql")
 
-    cur.execute("""
-        CREATE TABLE fact_purchases (
-            user_id TEXT,
-            amount_usd REAL,
-            order_date DATE
-        );
-    """)
-    cur.executemany("INSERT INTO fact_purchases VALUES (?, ?, ?)", [
-        ("U101", 150.0, "2026-08-30"),
-        ("U101", 200.0, "2026-08-31"),
-        ("U102", 50.0, "2026-08-15"),
-        ("U103", 800.0, "2026-08-29")
-    ])
+    fact = spark.createDataFrame(
+        [
+            ("U101", 150.0, "2026-08-01"),
+            ("U101", 200.0, "2026-08-31"),
+            ("U102", 50.0, "2026-08-15"),
+            ("U103", 800.0, "2026-08-29"),
+        ],
+        schema=["user_id", "amount_usd", "order_date"],
+    )
+    fact.createOrReplaceTempView("fact_purchases")
 
-    query = """
-        SELECT 
+    result = spark.sql(
+        """
+        SELECT
             user_id,
             COUNT(*) AS frequency,
             ROUND(SUM(amount_usd), 2) AS monetary,
             MAX(order_date) AS last_order_date,
-            CASE 
+            DATEDIFF(MAX(order_date), MIN(order_date)) AS retention_days,
+            CASE
                 WHEN SUM(amount_usd) >= 500 THEN 'CHAMPION'
                 WHEN COUNT(*) >= 2 THEN 'LOYAL_CUSTOMER'
                 ELSE 'POTENTIAL'
             END AS rfm_segment
         FROM fact_purchases
-        GROUP BY user_id;
-    """
+        GROUP BY user_id
+        ORDER BY monetary DESC
+        """
+    )
 
     print("📊 [RFM Analysis Result]:")
-    print(f"{'User ID':<10} | {'Freq':<5} | {'Monetary ($)':<12} | {'Last Order':<12} | {'Segment':<15}")
-    print("-" * 65)
-    for r in cur.execute(query):
-        print(f"{r[0]:<10} | {r[1]:<5} | {r[2]:<12.2f} | {r[3]:<12} | {r[4]:<15}")
+    result.show(truncate=False)
 
-    conn.close()
+    rows = {r["user_id"]: r for r in result.collect()}
+    assert rows["U103"]["rfm_segment"] == "CHAMPION", "800달러 U103은 CHAMPION 이어야 함"
+    assert rows["U101"]["rfm_segment"] == "LOYAL_CUSTOMER", "2회 구매 U101은 LOYAL 이어야 함"
+    assert rows["U101"]["retention_days"] == 30, "U101 유지일수는 30일(08-01~08-31)"
+    assert rows["U102"]["rfm_segment"] == "POTENTIAL"
+    print("✅ [Assert] RFM 세그먼트 & retention_days(30) 계산 검증 완료.")
 
-def main():
-    run_spark_sql_rfm()
     print("\n🎉 Level 2 - 02 실습 완료!")
+
 
 if __name__ == "__main__":
     main()

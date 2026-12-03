@@ -1,0 +1,7 @@
+# Week 06 - Apache Airflow Core
+# 설치 시 반드시 공식 constraints 파일을 사용해야 의존성이 올바르게 해석됩니다.
+#
+#   pip install -r requirements.txt \
+#     --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.3/constraints-3.12.txt"
+#
+apache-airflow==2.9.3

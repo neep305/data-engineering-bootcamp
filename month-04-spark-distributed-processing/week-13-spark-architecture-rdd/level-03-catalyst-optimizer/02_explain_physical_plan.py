@@ -1,32 +1,69 @@
 #!/usr/bin/env python3
 """
-Week 13 - Level 3 - 실습 02: Spark Physical Plan 해석 및 WholeStageCodegen 분석
-"""
-def explain_physical_plan_syntax():
-    print("=" * 75)
-    print("🚀 [Spark Physical Plan] `df.explain(extended=True)` 출력 해독 가이드")
-    print("=" * 75)
+Week 13 - Level 3 - 실습 02: Physical Plan & WholeStageCodegen 해독 (실제 PySpark)
 
-    sample_plan = """
-    == Physical Plan ==
-    *(2) HashAggregate(keys=[user_id#10], functions=[sum(amount#12)])
-    +- Exchange hashpartitioning(user_id#10, 200), ENSURE_REQUIREMENTS, [id=#45]
-       +- *(1) HashAggregate(keys=[user_id#10], functions=[partial_sum(amount#12)])
-          +- *(1) Project [user_id#10, amount#12]
-             +- *(1) Filter (isnotnull(amount#12) AND (amount#12 > 0))
-                +- *(1) FileScan parquet [user_id#10, amount#12, date#13] Batched: true, DataFilters: [isnotnull(amount#12), (amount#12 > 0)]
-    """
-    print(sample_plan)
-    print("-" * 75)
-    print("🔍 [실행 계획 핵심 기호 해석]:")
-    print("  • *(1), *(2)      : Whole-Stage Java Bytecode Generation (JVM 바이트코드 컴파일로 CPU 캐시 최적화)")
-    print("  • Exchange        : 네트워크 셔플(Shuffle) 발생 지점! (hashpartitioning)")
-    print("  • HashAggregate   : Map단 부분 집계(partial_sum) 후 Reduce단 최종 집계(sum) 수행")
-    print("  • FileScan parquet: Parquet 스토리지 엔진 레벨에서 필터링(DataFilters) 및 컬럼 프루닝 완료")
+실제 df.explain("formatted") 출력에서 WholeStageCodegen(코드젠 id), Exchange(셔플),
+HashAggregate(부분/최종 집계)를 직접 확인하고 각 기호의 의미를 해석합니다.
+"""
+from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
+
+
+def build_spark(app_name: str) -> SparkSession:
+    spark = (
+        SparkSession.builder
+        .master("local[*]")
+        .appName(app_name)
+        .config("spark.ui.enabled", "false")
+        .config("spark.sql.shuffle.partitions", "8")
+        .config("spark.sql.adaptive.enabled", "false")
+        .getOrCreate()
+    )
+    spark.sparkContext.setLogLevel("ERROR")
+    return spark
+
 
 def main():
-    explain_physical_plan_syntax()
+    print("=" * 75)
+    print("🚀 [Physical Plan] 실제 df.explain('formatted') & WholeStageCodegen 해독")
+    print("=" * 75)
+
+    spark = build_spark("week13-l3-physical-plan")
+
+    df = spark.range(0, 500000).select(
+        (F.col("id") % 100).alias("user_id"),
+        (F.col("id") % 1000).cast("double").alias("amount"),
+    )
+    agg = (
+        df.filter(F.col("amount") > 0)
+        .groupBy("user_id")
+        .agg(F.sum("amount").alias("total_amount"))
+    )
+
+    print("📋 [Physical Plan - formatted]:\n")
+    agg.explain(mode="formatted")
+
+    plan = agg._jdf.queryExecution().executedPlan().toString()
+    # executedPlan 문자열에는 WholeStageCodegen이 "*(n)" 마커로 표시됨
+    has_codegen = "WholeStageCodegen" in plan or "*(" in plan
+    has_exchange = "Exchange" in plan
+    has_hashagg = "HashAggregate" in plan
+
+    print("\n🔍 [실행 계획 핵심 기호 해석]")
+    print(f"  • WholeStageCodegen (*(n)/codegen id) : {'✔' if has_codegen else '✘'} "
+          "여러 연산을 하나의 JVM 바이트코드로 컴파일 → CPU 캐시 효율 극대화")
+    print(f"  • Exchange (hashpartitioning)         : {'✔' if has_exchange else '✘'} "
+          "네트워크 셔플 발생 지점 = Stage 경계")
+    print(f"  • HashAggregate (partial → final)     : {'✔' if has_hashagg else '✘'} "
+          "Map단 부분집계 후 Reduce단 최종집계 (셔플 데이터 절감)")
+
+    assert has_exchange, "groupBy 잡에 Exchange가 있어야 합니다"
+    assert has_hashagg, "집계 잡에 HashAggregate가 있어야 합니다"
+    assert has_codegen, "WholeStageCodegen이 적용되어야 합니다"
+    print("\n✅ [Assert] Codegen / Exchange / HashAggregate 존재를 실제 계획에서 확인.")
+
     print("\n🎉 Level 3 - 02 실습 완료!")
+
 
 if __name__ == "__main__":
     main()

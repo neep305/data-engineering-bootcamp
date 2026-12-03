@@ -1,52 +1,57 @@
 #!/usr/bin/env python3
 """
-Week 12 - Level 2: dbt Cloud Sales Mart 변환 파이프라인
+Week 12 - Level 2: dbt Cloud Sales Mart 변환 파이프라인 (REAL dbt CLI)
+
+SQL을 재구현하지 않고 실제 `dbt` CLI로
+models/staging/stg_cloud_sales.sql ➔ models/marts/fct_cloud_revenue_daily.sql를
+DuckDB에 빌드합니다. stg_cloud_sales.sql(예: JPY 환산)을 수정하면 출력이 실제로 바뀝니다.
 """
-import sqlite3
+import os
+import subprocess
+import sys
 
-def run_dbt_cloud_transform(conn):
-    cur = conn.cursor()
-    print("⚙️ [dbt Transform] stg_cloud_sales ➔ fct_cloud_revenue_daily 빌드...")
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+DUCKDB_PATH = os.path.join(PROJECT_DIR, "week12.duckdb")
 
-    cur.execute("""
-        CREATE VIEW IF NOT EXISTS stg_cloud_sales AS
-        SELECT 
-            txn_id,
-            user_id,
-            country,
-            CASE WHEN currency = 'KRW' THEN amount / 1350.0 ELSE amount END AS amount_usd,
-            DATE(txn_timestamp) AS sale_date
-        FROM stg_raw_transactions;
-    """)
 
-    cur.execute("""
-        CREATE TABLE IF NOT EXISTS fct_cloud_revenue_daily AS
-        SELECT 
-            sale_date,
-            country,
-            COUNT(txn_id) AS total_transactions,
-            ROUND(SUM(amount_usd), 2) AS total_revenue_usd,
-            ROUND(AVG(amount_usd), 2) AS avg_ticket_usd
-        FROM stg_cloud_sales
-        GROUP BY sale_date, country;
-    """)
+def run_dbt(args):
+    cmd = ["dbt"] + args + ["--profiles-dir", PROJECT_DIR]
+    print(f"\n$ {' '.join(cmd)} (cwd={PROJECT_DIR})\n")
+    result = subprocess.run(cmd, cwd=PROJECT_DIR, capture_output=True, text=True)
+    print(result.stdout)
+    if result.returncode != 0:
+        print(result.stderr, file=sys.stderr)
+        raise SystemExit(f"dbt {' '.join(args)} 실패 (exit {result.returncode})")
+    return result
 
-    conn.commit()
-    print("📊 [fct_cloud_revenue_daily] 데이터 마트 산출 결과:")
-    for r in cur.execute("SELECT * FROM fct_cloud_revenue_daily"):
-        print("  •", r)
+
+def show_table(table):
+    import duckdb
+    con = duckdb.connect(DUCKDB_PATH, read_only=True)
+    try:
+        rows = con.execute(f"SELECT * FROM {table} ORDER BY 1, 2").fetchall()
+        cols = [d[0] for d in con.execute(f"SELECT * FROM {table} LIMIT 0").description]
+        print(f"\n📊 {table} ({len(rows)}행): 컬럼 = {cols}")
+        for r in rows:
+            print("  •", r)
+    finally:
+        con.close()
+
+
+def run_dbt_cloud_transform():
+    print("⚙️  [dbt Transform] stg_cloud_sales ➔ fct_cloud_revenue_daily 빌드")
+    run_dbt(["seed", "--full-refresh"])
+    run_dbt(["run"])
+    show_table("fct_cloud_revenue_daily")
+
 
 def main():
-    conn = sqlite3.connect(":memory:")
-    # Staging 준비
-    from importlib import import_module
-    import sys, os
-    sys.path.append(os.path.join(os.path.dirname(__file__), "../level-01-storage-ingest"))
-    import_module("01_s3_to_staging_loader").load_s3_parquet_to_staging(conn)
+    print("=" * 70)
+    print("🚀 [Week 12 - Level 2] 실제 dbt CLI Cloud Sales Mart 변환")
+    print("=" * 70)
+    run_dbt_cloud_transform()
+    print("\n🎉 Level 2 - 01 실습 완료! (실제 dbt seed/run 결과)")
 
-    run_dbt_cloud_transform(conn)
-    conn.close()
-    print("\n🎉 Level 2 - 01 실습 완료!")
 
 if __name__ == "__main__":
     main()

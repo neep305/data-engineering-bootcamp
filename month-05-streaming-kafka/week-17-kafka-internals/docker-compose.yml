@@ -1,0 +1,36 @@
+version: '3.8'
+
+# Week 17 단독 실습용 단일 브로커 Kafka (KRaft 모드).
+# 학습자는 이 디렉터리에서 `docker compose up -d` 로 브로커를 띄운 뒤
+# `pip install -r requirements.txt` 를 실행하고 각 스크립트를 돌립니다.
+#
+# ⚠️ 단일 브로커 랩 환경이므로 replication.factor 는 반드시 1 입니다.
+#    (프로덕션에서는 RF=3, min.insync.replicas=2 권장)
+
+services:
+  kafka-kraft:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: w17_kafka_kraft
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka-kraft:29092,PLAINTEXT_HOST://localhost:9092'
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka-kraft:29093'
+      KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:29092,CONTROLLER://0.0.0.0:29093,PLAINTEXT_HOST://0.0.0.0:9092'
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_LOG_DIRS: '/tmp/kraft-combined-logs'
+      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+    networks:
+      - w17_network
+
+networks:
+  w17_network:
+    driver: bridge

@@ -1,0 +1,6 @@
+id,user_id,order_date,status,amount_cents
+1,U1,2026-08-30,completed,50000
+2,U2,2026-08-30,cancelled,30000
+3,U1,2026-08-31,completed,120000
+4,U3,2026-08-31,pending,80000
+5,U2,2026-09-01,completed,45000

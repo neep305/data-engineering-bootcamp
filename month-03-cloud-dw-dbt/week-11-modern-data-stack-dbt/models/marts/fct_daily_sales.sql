@@ -16,4 +16,4 @@ SELECT
     SUM(amount_usd) AS gross_revenue_usd,
     AVG(amount_usd) AS aov_usd
 FROM orders
-GROUP BY order_date;
+GROUP BY order_date

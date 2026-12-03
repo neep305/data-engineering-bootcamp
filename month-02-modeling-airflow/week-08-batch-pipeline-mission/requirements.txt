@@ -1,0 +1,8 @@
+# Week 08 - Month 2 종합 미션 (Production Batch Pipeline)
+# 설치 시 반드시 공식 constraints 파일을 사용해야 의존성이 올바르게 해석됩니다.
+#
+#   pip install -r requirements.txt \
+#     --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.3/constraints-3.12.txt"
+#
+apache-airflow==2.9.3
+psycopg2-binary   # Level 4 production-e2e 의 PostgreSQL DW 연결 (MONTH2_PG_DSN 사용 시)

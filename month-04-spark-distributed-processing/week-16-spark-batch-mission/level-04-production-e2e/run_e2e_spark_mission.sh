@@ -10,7 +10,8 @@ echo "========================================================================"
 echo "🌟 [Month 4 종합 미션] Spark Big Data Batch Pipeline E2E 검증 시작"
 echo "========================================================================"
 
-# 1. Spark Master Engine 구동
+# 1. Spark 분산 배치 엔진 구동 (기본: local[*], Docker/클러스터 불필요)
+#    * 선택: docker-compose로 spark://localhost:7077 스탠드얼론 클러스터에 연결 가능(README 참고)
 echo "⚙️ [Step 1] Spark 분산 배치 엔진 구동 (Ingestion -> Broadcast Join -> RFM Mart -> DQ)..."
 python3 -c "
 from scripts.spark_batch_engine import SparkBatchMasterEngine

@@ -9,25 +9,34 @@ on:
 jobs:
   data-pipeline-quality:
     runs-on: ubuntu-latest
+    # 러너 스크립트(03_ci_runner.py)와 '동일한' 검사를 수행하도록 구성.
+    # 아래 단계가 로컬 03_ci_runner.py 의 세 단계(flake8 / sqlfluff / pytest)와 일치하므로
+    # "로컬에서 통과하면 CI 에서도 통과"가 보장됩니다.
+    defaults:
+      run:
+        working-directory: month-06-end-to-end-dataops/week-23-dataops-cicd/level-02-github-actions-ci
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install Lint & Test Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install flake8 pytest sqlfluff
+        run: pip install -r ../requirements.txt
 
-      - name: SQL & Python Code Linting
-        run: |
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-          sqlfluff lint models/ --dialect postgres || true
+      # 아래 3개 단계 = 03_ci_runner.py 가 subprocess 로 실행하는 것과 동일
+      - name: "1) flake8 - Python fatal error check"
+        run: python -m flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
 
-      - name: Run Automated Pipeline Unit Tests
-        run: |
-          python level-02-github-actions-ci/02_ci_test_suite.py
+      - name: "2) sqlfluff - SQL model lint"
+        run: python -m sqlfluff lint models/ --dialect postgres
+
+      - name: "3) pytest - pipeline integrity unit tests"
+        run: python -m pytest 02_ci_test_suite.py -v --import-mode=importlib
+
+      # (선택) 위 3단계를 한 번에 실행하는 통합 러너로도 검증 가능:
+      # - name: Run integrated CI runner
+      #   run: python 03_ci_runner.py

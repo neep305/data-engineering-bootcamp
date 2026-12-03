@@ -19,7 +19,7 @@ def run_task(path, title):
 def main():
     base_dir = os.path.dirname(os.path.dirname(__file__))
     tasks = [
-        ("level-01-terraform-iac/03_terraform_plan_simulator.py", "Level 1-03: Terraform Plan & Apply"),
+        ("level-01-terraform-iac/03_terraform_runner.py", "Level 1-03: Terraform Apply (LocalStack, 실제 배포)"),
         ("level-02-github-actions-ci/02_ci_test_suite.py", "Level 2-02: GitHub Actions CI Test Suite"),
         ("level-03-observability-alerts/01_observability_metrics_collector.py", "Level 3-01: Data Observability Metrics"),
         ("level-03-observability-alerts/02_alert_router_pagerduty.py", "Level 3-02: PagerDuty / Slack Alert Router"),

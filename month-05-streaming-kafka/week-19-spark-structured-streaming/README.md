@@ -3,7 +3,43 @@
 > **💡 학습 가이드**  
 > 실시간 빅데이터 스트리밍의 사실상 표준인 **Spark Structured Streaming**의 마이크로 배치 엔진, 3대 출력 모드, 이벤트 시간(Event-time) 기준 텀블링/슬라이딩 윈도우, **워터마크(Watermarking)**, RocksDB 상태 저장소 및 **Exactly-Once 멱등 싱크**를 마스터합니다.  
 > 본 가이드는 **readStream & 출력 모드(Level 1)**부터 **텀블링 윈도우 & 워터마크(Level 2)**, **스트림-스트림 조인 & RocksDB(Level 3)**, **체크포인트 WAL & 멱등 foreachBatch(Level 4)**까지 단계별로 체계화되어 있습니다.  
-> **모든 레벨에는 실제 동작하는 독립 실행형 파이썬 스크립트 및 통합 검증 러너가 제공됩니다.**
+> **모든 레벨은 실제 Kafka 브로커(localhost:9092)에서 데이터를 읽는 실제 PySpark Structured Streaming 스크립트로 동작하며, 통합 검증 러너가 제공됩니다.** (Mock 시뮬레이션 없음)
+
+---
+
+## ⚙️ 실습 환경 준비 (Setup)
+
+본 주차 실습은 **실제 Kafka 브로커 + 실제 PySpark Structured Streaming**으로 동작합니다.
+
+**1) Kafka 브로커 기동 (KRaft 단일 브로커)**
+```bash
+docker compose up -d          # confluentinc/cp-kafka:7.5.0, localhost:9092
+# 브로커 확인
+python3 -c "from confluent_kafka.admin import AdminClient; print(AdminClient({'bootstrap.servers':'localhost:9092'}).list_topics(timeout=5).brokers)"
+```
+
+**2) 파이썬 의존성 설치**
+```bash
+pip install -r requirements.txt   # pyspark==3.5.1, confluent-kafka==2.5.3
+```
+
+**3) Java 17 (JBR) 지정** — PySpark 3.5.x 는 Java 17 에서 구동합니다.
+```bash
+export JAVA_HOME=/Users/jason/Library/Java/JavaVirtualMachines/jbr-17.0.7/Contents/Home
+```
+
+**4) Spark-Kafka 커넥터** — 모든 스크립트는 SparkSession 에 커넥터 패키지를 자동 주입합니다.
+```python
+.config("spark.jars.packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1")
+```
+> `spark-submit` 으로 실행할 경우: `--packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1`
+
+**설계 노트**
+- 각 스크립트는 `confluent-kafka` 프로듀서로 토픽(`w19.*`)을 먼저 시딩한 뒤, `trigger(availableNow=True)` 로 **가용 데이터를 모두 처리하고 스스로 종료**하는 경계형(bounded) 스트리밍 쿼리를 실행합니다. → 무한 대기 없이 결정론적으로 검증 가능.
+- 결과는 인메모리 싱크(`format("memory")`) 또는 `foreachBatch` 로 수집하여 실제 결과 행에 대해 `assert` 자기검증을 수행합니다.
+- 체크포인트는 `/tmp/w19_chk_*` 아래에 생성되며 리런 시 자동 정리됩니다.
+
+> **참고:** Level 3-01 조인 실습은 **실제 스트림-스트림(stream-stream) 조인**(양쪽 모두 `withWatermark` + 시간범위 제약)으로 구현·검증되었습니다.
 
 ---
 

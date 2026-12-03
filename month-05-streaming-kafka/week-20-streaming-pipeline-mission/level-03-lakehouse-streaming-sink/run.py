@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
-"""
-Week 20 - Level 3: Lakehouse Sink & Latency SLA 러너
+"""Week 20 - Level 3: 레이크하우스 스트리밍 싱크 & 지연 SLA 통합 러너
+
+전제: Kafka 브로커(localhost:9092) 가동 + JAVA_HOME(Java 17) + spark-sql-kafka 커넥터.
+각 Spark 잡은 SparkSession 격리를 위해 개별 서브프로세스로 실행한다.
 """
 import os
+import subprocess
 import sys
 
+
+def run_script(script_dir: str, filename: str):
+    print(f"\n########## ▶ {filename} ##########\n")
+    subprocess.run([sys.executable, os.path.join(script_dir, filename)], check=True)
+
+
 def main():
-    script_dir = os.path.dirname(__file__)
-    sys.path.append(script_dir)
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    run_script(script_dir, "01_lakehouse_streaming_sink.py")
+    run_script(script_dir, "02_latency_sla_monitor.py")
+    print("\n🎉 Week 20 - Level 3 실습 완료!")
 
-    s1 = __import__("01_lakehouse_streaming_sink")
-    s2 = __import__("02_latency_sla_monitor")
-
-    s1.main()
-    s2.main()
-    print("🎉 Week 20 - Level 3 실습 완료!")
 
 if __name__ == "__main__":
     main()

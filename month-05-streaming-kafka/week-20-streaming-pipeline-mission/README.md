@@ -33,6 +33,42 @@
 
 ---
 
+## ⚙️ 환경 설정 (Setup) — 실행 전 필수
+
+> **모든 레벨은 실제 Kafka 브로커 + 실제 Spark Structured Streaming 으로 동작합니다.** (더 이상 시뮬레이션이 아닙니다.)
+
+### 1. Kafka 브로커 기동 (모든 레벨 공용)
+Level 1~4 는 **`level-04-production-e2e/docker-compose.yml` 의 단일 KRaft 브로커(`localhost:9092`)를 공유**합니다. (레벨별로 9092 를 점유하는 별도 compose 를 만들지 마세요.)
+```bash
+cd level-04-production-e2e
+docker compose up -d          # confluentinc/cp-kafka:7.5.0 (KRaft, 싱글 브로커)
+# 브로커 도달 확인
+python3 -c "from confluent_kafka.admin import AdminClient; print(AdminClient({'bootstrap.servers':'localhost:9092'}).list_topics(timeout=5).brokers)"
+```
+
+### 2. 파이썬 의존성 설치
+```bash
+pip install -r requirements.txt   # confluent-kafka==2.5.3, pyspark==3.5.1
+```
+
+### 3. Java 17 (Spark 필수) — Spark 스크립트 실행 전 반드시 설정
+```bash
+export JAVA_HOME=/path/to/java-17    # 예: /Users/<you>/Library/Java/.../jbr-17.0.7/Contents/Home
+```
+
+### 4. Spark-Kafka 커넥터
+모든 Kafka 연동 SparkSession 은 아래 패키지를 자동 로드합니다 (최초 1회만 다운로드, 이후 `~/.ivy2` 캐시 사용).
+```
+--packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1
+# 코드에서는 .config("spark.jars.packages", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1")
+```
+
+> 💡 **모든 스트리밍 잡은 `trigger(availableNow=True)` 로 유한(bounded)하게 동작**하여 시드된 이벤트를 모두 처리한 뒤 스스로 종료하고 결과를 `assert` 로 검증합니다. (무한 대기 없음)
+> 💡 런타임 산출물(체크포인트/파케이/SQLite)은 모두 `/tmp` (`/tmp/w20_*`) 에 생성되어 저장소를 오염시키지 않습니다.
+> 💡 **Level 4 원클릭 스크립트(`run_e2e_streaming_mission.sh`)는 이제 실제로 Kafka 브로커를 기동(`docker compose up -d`)하고 healthy 대기까지 수행**하므로, Level 4 만 실행할 경우 위 1번 단계를 건너뛰어도 됩니다.
+
+---
+
 ## 🟢 Level 1: 실시간 이벤트 생성 & 헬스체크
 * 📄 [01_clickstream_event_generator.py](./level-01-realtime-generator/01_clickstream_event_generator.py)
 * 📄 [02_producer_health_checker.py](./level-01-realtime-generator/02_producer_health_checker.py)

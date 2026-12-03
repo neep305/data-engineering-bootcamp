@@ -62,6 +62,27 @@
 
 ---
 
+## ⚙️ 실행 환경 설정
+
+> 본 주차의 모든 스크립트는 **실제 PySpark**를 `SparkSession.builder.master("local[*]")`로 구동합니다. (Docker/클러스터 불필요)
+> `local[*]`에서도 실제 셔플/브로드캐스트 조인/버케팅/AQE/DPP가 동작하며 `.explain()`으로 계획을 직접 확인합니다.
+
+```bash
+# 1) Java 설치 확인 (Spark 3.5.x는 Java 8/11/17 지원)
+java -version
+
+# 2) 의존성 설치
+pip install -r requirements.txt
+
+# 3) 실행 예시
+python level-01-data-skew-salting/03_skew_runner.py
+python level-04-adaptive-query-execution/03_tuning_master_runner.py   # Week 15 전체 검증
+```
+
+- 모든 스크립트에는 `assert` 기반 자가 검증이 포함되어, 스큐 비율/셔플 제거/파티션 수 등을 실측으로 확인합니다.
+
+---
+
 ## 🛠️ 실습 과제
 
 1. **[Level 1 과제]** [02_salting_skew_resolver.py](./level-01-data-skew-salting/02_salting_skew_resolver.py)에서 `salt_factor`를 10으로 늘려 10개의 파티션으로 더 잘게 쪼개어 집계하도록 수정하세요.

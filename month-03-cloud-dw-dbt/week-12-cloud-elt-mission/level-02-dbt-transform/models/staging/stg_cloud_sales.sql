@@ -1,6 +1,6 @@
 -- level-02-dbt-transform/models/staging/stg_cloud_sales.sql
 WITH source AS (
-    SELECT * FROM stg_raw_transactions
+    SELECT * FROM {{ ref('stg_raw_transactions') }}
 )
 
 SELECT 
@@ -12,4 +12,4 @@ SELECT
         ELSE amount
     END AS amount_usd,
     DATE(txn_timestamp) AS sale_date
-FROM source;
+FROM source
