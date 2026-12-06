@@ -1,0 +1,14 @@
+name: 'week26_dq_e2e'
+version: '1.0.0'
+config-version: 2
+
+profile: 'week26_e2e'
+
+model-paths: ["models"]
+
+models:
+  week26_dq_e2e:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

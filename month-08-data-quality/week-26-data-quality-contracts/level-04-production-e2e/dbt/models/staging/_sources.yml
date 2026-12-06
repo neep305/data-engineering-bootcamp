@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: dq_gate
+    description: "pandera 계약 게이트를 통과한 행만 들어 있는 테이블 (scripts/dq_pipeline.py 가 적재)"
+    schema: main
+    tables:
+      - name: orders_clean
+        columns:
+          - name: order_id
+            data_tests: [unique, not_null]
+
+models:
+  - name: stg_orders
+    columns:
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['placed', 'shipped', 'cancelled', 'refunded']

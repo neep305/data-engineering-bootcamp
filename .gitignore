@@ -28,3 +28,6 @@ airflow.db
 airflow.cfg
 webserver_config.py
 production_dw.db
+
+# Week 26 (data quality) - local alert outbox
+alerts_outbox.jsonl

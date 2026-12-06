@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: fct_daily_revenue
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_date
+        data_type: date
+        constraints: [{type: not_null}]
+      - name: country
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: order_count
+        data_type: bigint
+      - name: revenue_krw
+        data_type: double
+        constraints:
+          - type: check
+            expression: "revenue_krw >= 0"
