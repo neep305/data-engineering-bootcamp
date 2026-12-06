@@ -279,6 +279,8 @@
 
 ## 🛠️ 실습 과제 (Hands-On Exercises)
 
+> ✅ **자동 채점 & 정답:** 과제를 풀고 [`exercises/check.py`](./exercises/README.md)로 채점하세요. 정답과 해설은 [`exercises/solutions/`](./exercises/solutions/ANSWERS.md)에 있습니다.
+
 1. **[Exercise 1 - Level 1: Payment Method Parser]**  
    * **Task:** In [01_type_hints_dataclass.py](./level-01-clean-code-typing/01_type_hints_dataclass.py), add a `payment_method: str` field to the dataclass. If an unrecognized payment method is supplied, default it to `'CARD'` inside the classmethod parser.
 2. **[Exercise 2 - Level 2: Anomaly Filter Generator]**  

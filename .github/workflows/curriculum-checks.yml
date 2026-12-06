@@ -1,0 +1,93 @@
+# 커리큘럼 자동 검증 (Month 1-2)
+# - 레슨 러너와 실습 과제 채점기(exercises/check.py)를 pytest 로 실행합니다. 자세한 범위: tests/README.md
+# - 클라우드 실계정이 필요한 주차(Week 10: BigQuery/Snowflake)는 CI 에서 실행하지 않습니다.
+#   이후 Month 3+ 로 범위를 넓힐 때도 Week 10 은 제외 목록에 유지하세요.
+name: curriculum-checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "month-01-python-sql/**"
+      - "month-02-modeling-airflow/**"
+      - "tests/**"
+      - "pytest.ini"
+      - ".github/workflows/curriculum-checks.yml"
+  pull_request:
+    paths:
+      - "month-01-python-sql/**"
+      - "month-02-modeling-airflow/**"
+      - "tests/**"
+      - "pytest.ini"
+      - ".github/workflows/curriculum-checks.yml"
+  workflow_dispatch:
+    inputs:
+      run_docker:
+        description: "Week 04 Docker 실행 검사도 실행 (이미지 빌드로 수 분 소요)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 18 * * 0"   # 매주 월요일 03:00 KST: Docker 실행 검사 포함 전체 점검
+
+permissions:
+  contents: read
+
+concurrency:
+  group: curriculum-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: SQL / Python / Bash / Docker 정적 검사 + 과제 정답
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+      - name: Install sqlite3 CLI (Week 03 백업 실습)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq sqlite3
+      - run: pip install -r tests/requirements.txt
+      - run: pytest -m "not airflow and not docker"
+
+  airflow:
+    name: Airflow 2.9.3 (Weeks 06-08)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            tests/requirements.txt
+            month-02-modeling-airflow/week-0*/requirements.txt
+      - name: Install Airflow with official constraints
+        run: |
+          pip install -r tests/requirements.txt \
+            "apache-airflow==2.9.3" \
+            "apache-airflow-providers-docker==3.12.2" \
+            "apache-airflow-providers-cncf-kubernetes==8.3.3" \
+            psycopg2-binary \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.9.3/constraints-3.12.txt"
+      - run: pytest -m airflow
+
+  docker:
+    name: Docker 실행 검사 (Week 04)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.run_docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tests/requirements.txt
+      - run: pytest -m docker
+      - name: Clean up leftover containers
+        if: always()
+        run: docker ps -aq | xargs -r docker rm -f

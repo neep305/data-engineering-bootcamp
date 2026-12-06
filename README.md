@@ -32,7 +32,7 @@ Python과 SQL부터 Airflow, dbt, Spark, Kafka, Lakehouse, DataOps까지 단계�
 2. `ROADMAP.md`에서 학습할 주차를 선택합니다.
 3. 해당 주차의 `README.md`에서 개념과 실습 환경을 확인합니다.
 4. Level 1부터 Level 4까지 순서대로 코드를 실행합니다.
-5. 각 단계의 과제와 종합 미션을 직접 구현합니다.
+5. 각 단계의 과제와 종합 미션을 직접 구현합니다. Month 1-2는 주차별 `exercises/check.py`로 내 풀이를 자동 채점하고, `exercises/solutions/`에서 정답과 해설을 확인할 수 있습니다.
 6. 기술 면접 Q&A를 자신의 언어로 설명하며 학습 내용을 정리합니다.
 7. `ROADMAP.md`의 [취업 준비 병행 트랙](./ROADMAP.md#취업-준비-병행-트랙)에 따라 해당 Month의 취업 준비 활동을 함께 진행합니다.
 
@@ -50,6 +50,7 @@ Python과 SQL부터 Airflow, dbt, Spark, Kafka, Lakehouse, DataOps까지 단계�
 ```text
 .
 ├── ROADMAP.md
+├── tests/                  # 레포 자동 검증 (pytest, Month 1-2)
 ├── month-01-python-sql/
 ├── month-02-modeling-airflow/
 ├── month-03-cloud-dw-dbt/
@@ -58,6 +59,8 @@ Python과 SQL부터 Airflow, dbt, Spark, Kafka, Lakehouse, DataOps까지 단계�
 ├── month-06-end-to-end-dataops/
 └── month-07-cloud-batch-pipeline/
 ```
+
+레슨 러너와 과제 정답은 [`tests/`](./tests/README.md)의 pytest 스위트와 GitHub Actions(`curriculum-checks`)로 자동 검증합니다(Month 1-2, 클라우드 실계정이 필요한 Week 10 제외).
 
 각 `month-*` 디렉터리에는 주차별 과정이 있으며, 각 주차의 `README.md`에 필요한 도구, 실행 명령, 실습 파일, 과제가 정리되어 있습니다. 실습마다 요구하는 기술이 다르므로 실행 전에 해당 주차의 안내를 먼저 확인하세요.
 

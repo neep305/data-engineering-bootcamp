@@ -99,6 +99,8 @@ airflow dags test month2_enterprise_batch_pipeline 2026-08-30     # 전 태스�
 
 ## 🛠️ 실습 과제
 
+> ✅ **자동 채점 & 정답:** 과제를 풀고 [`exercises/check.py`](./exercises/README.md)로 채점하세요. 정답과 해설은 [`exercises/solutions/`](./exercises/solutions/ANSWERS.md)에 있습니다.
+
 1. **[Level 1 과제]** [02_schema_validator.py](./level-01-staging-validation/02_schema_validator.py)에 날짜 포맷(`YYYY-MM-DDTHH:MM:SS`) 검증 정규식을 추가하세요.
 2. **[Level 2 과제]** [01_dim_customer_scd2_loader.py](./level-02-incremental-mart/01_dim_customer_scd2_loader.py)를 수정하여 전화번호(`phone_number`) 변경 시에도 새로운 버전 행이 발급되도록 기능을 확장하세요.
 3. **[Level 3 과제]** [01_null_and_range_checker.py](./level-03-quality-monitoring/01_null_and_range_checker.py)에 참조 무결성 검증(`fact_daily_sales.user_sk`가 `dim_user_scd2.user_sk`에 존재하는지) 룰을 추가하세요.

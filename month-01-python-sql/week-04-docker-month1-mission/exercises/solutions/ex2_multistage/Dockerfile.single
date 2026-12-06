@@ -1,0 +1,14 @@
+# ==============================================================================
+# 비교용 단일 단계(Single-stage) Dockerfile: 컴파일 도구가 최종 이미지에 그대로 남음
+# ==============================================================================
+FROM python:3.11-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY etl_job.py /app/etl_job.py
+ENV PYTHONUNBUFFERED=1
+CMD ["python", "etl_job.py"]

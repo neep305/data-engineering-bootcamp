@@ -111,6 +111,8 @@ python level-04-container-operators/03_production_advanced_runner.py
 
 ## 🛠️ 실습 과제
 
+> ✅ **자동 채점 & 정답:** 과제를 풀고 [`exercises/check.py`](./exercises/README.md)로 채점하세요. 정답과 해설은 [`exercises/solutions/`](./exercises/solutions/ANSWERS.md)에 있습니다.
+
 1. **[Level 1 과제]** [01_branch_python_operator.py](./level-01-branching-triggers/01_branch_python_operator.py)에서 분기된 태스크들이 합류하는 최종 `aggregate_results` 태스크의 `trigger_rule`을 `none_failed_min_one_success`로 설정하고 정상 실행을 확인하세요.
 2. **[Level 2 과제]** [01_file_s3_sensor.py](./level-02-sensors-events/01_file_s3_sensor.py)에 `mode='reschedule'` 옵션을 추가했을 때 워커 슬롯이 어떻게 관리되는지 원리를 설명하세요.
 3. **[Level 3 과제]** [pipeline_configs.yaml](./level-03-dynamic-dags/pipeline_configs.yaml)에 새로운 파이프라인 `ingest_inventory_hourly`를 추가하고 [01_yaml_driven_dag_factory.py](./level-03-dynamic-dags/01_yaml_driven_dag_factory.py)를 실행하여 4개의 DAG가 정상 등록되는지 확인하세요.

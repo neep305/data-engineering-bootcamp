@@ -131,6 +131,8 @@ Docker CLI의 기본 메커니즘을 이해하고, 컨테이너 실행, 포트 �
 
 ## 🛠️ 실습 과제
 
+> ✅ **자동 채점 & 정답:** 과제를 풀고 [`exercises/check.py`](./exercises/README.md)로 채점하세요. 정답과 해설은 [`exercises/solutions/`](./exercises/solutions/ANSWERS.md)에 있습니다.
+
 1. **[Level 1 과제]**  
    [03_volume_persistence.sh](./level-01-docker-basics/03_volume_persistence.sh)를 참고하여, 호스트의 `./logs` 디렉토리를 컨테이너의 `/app/logs`에 바인드 마운트하여 컨테이너에서 생성된 로그가 로컬 호스트 머신에 실시간으로 기록되는지 확인하세요.
 2. **[Level 2 과제]**  

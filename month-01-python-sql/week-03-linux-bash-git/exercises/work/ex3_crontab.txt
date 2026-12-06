@@ -1,0 +1,4 @@
+# Week 03 Exercise 3 작업 파일
+# 매일 자정(00:00)에 01_db_backup_pipeline.sh 를 실행하고 로그를 /tmp/backup.log 에 남기는 crontab 한 줄을 작성하세요.
+# 형식: 분 시 일 월 요일 명령어
+# 채점: python3 exercises/check.py ex3
