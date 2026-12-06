@@ -130,6 +130,8 @@ Airflow 스케줄러의 시간 개념과 과거 데이터 복구(Backfill) 표�
 
 ## 🛠️ 실습 과제
 
+> ✅ **자동 채점 & 정답:** 과제를 풀고 [`exercises/check.py`](./exercises/README.md)로 채점하세요. 정답과 해설은 [`exercises/solutions/`](./exercises/solutions/ANSWERS.md)에 있습니다.
+
 1. **[Level 1 과제]** [01_first_bash_python_dag.py](./level-01-dag-basics/01_first_bash_python_dag.py)에 재시도 횟수(`retries: 3`)와 재시도 간격(`retry_delay: 2분`)을 설정하고 파이프라인을 실행하세요.
 2. **[Level 2 과제]** [01_taskflow_etl_pipeline.py](./level-02-taskflow-xcom/01_taskflow_etl_pipeline.py)에 불량 데이터를 사전에 걸러내는 `@task def validate_data()` 단계를 추가하세요.
 3. **[Level 3 과제]** [01_logical_date_context.py](./level-03-scheduling-backfill/01_logical_date_context.py)를 실행하여 1시간 주기 배치(`schedule="@hourly"`)일 때 `data_interval_start`와 `data_interval_end`의 차이를 계산하세요.

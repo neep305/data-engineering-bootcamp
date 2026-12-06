@@ -1,0 +1,3 @@
+# Week 03 Exercise 3 정답: 매일 00:00 DB 백업 + 표준출력/표준에러를 /tmp/backup.log 에 누적 기록
+# ┌ 분(0) ┌ 시(0) ┌ 일(*) ┌ 월(*) ┌ 요일(*)
+0 0 * * * cd /opt/bootcamp/week-03-linux-bash-git/level-03-cron-automation-git && /bin/bash ./01_db_backup_pipeline.sh >> /tmp/backup.log 2>&1

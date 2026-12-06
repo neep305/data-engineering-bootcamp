@@ -11,10 +11,10 @@ def extract_raw_daily_events(batch_date: str, output_dir: str = "staging_area") 
     out_file = os.path.join(output_dir, f"raw_events_{batch_date.replace('-', '')}.jsonl")
     
     sample_records = [
-        {"event_id": "EVT-1001", "user_id": "U-101", "event_type": "PURCHASE", "amount": 89000, "timestamp": f"{batch_date}T10:15:00"},
-        {"event_id": "EVT-1002", "user_id": "U-102", "event_type": "VIEW", "amount": 0, "timestamp": f"{batch_date}T10:18:20"},
-        {"event_id": "EVT-1003", "user_id": "U-101", "event_type": "PURCHASE", "amount": 145000, "timestamp": f"{batch_date}T11:40:00"},
-        {"event_id": "EVT-1004", "user_id": "U-103", "event_type": "PURCHASE", "amount": -5000, "timestamp": f"{batch_date}T12:00:00"}, # 이상치
+        {"event_id": "EVT-1001", "user_id": "U1", "event_type": "PURCHASE", "amount": 89000, "timestamp": f"{batch_date}T10:15:00"},
+        {"event_id": "EVT-1002", "user_id": "U2", "event_type": "VIEW", "amount": 0, "timestamp": f"{batch_date}T10:18:20"},
+        {"event_id": "EVT-1003", "user_id": "U1", "event_type": "PURCHASE", "amount": 145000, "timestamp": f"{batch_date}T11:40:00"},
+        {"event_id": "EVT-1004", "user_id": "U3", "event_type": "PURCHASE", "amount": -5000, "timestamp": f"{batch_date}T12:00:00"}, # 이상치
     ]
 
     with open(out_file, "w", encoding="utf-8") as f:
