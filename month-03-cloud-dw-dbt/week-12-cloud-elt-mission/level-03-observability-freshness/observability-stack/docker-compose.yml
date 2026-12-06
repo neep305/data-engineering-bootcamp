@@ -1,0 +1,38 @@
+# Week 12 Level 3 - 관측성 스택 (선택): Pushgateway ➔ Prometheus(+알림 규칙) ➔ Grafana
+#   docker compose up -d
+#   PUSHGATEWAY_URL=http://localhost:9091 python ../run.py --scenario stale
+#   Grafana http://localhost:3000 (admin / admin) ➔ "Week 12 Cloud ELT Observability" 대시보드
+#   정리: docker compose down -v
+name: week12-observability
+
+services:
+  pushgateway:
+    image: prom/pushgateway:v1.11.5
+    ports:
+      - "9091:9091"
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - pushgateway
+
+  grafana:
+    image: grafana/grafana:13.0.14
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin   # 로컬 학습용 기본값. 외부에 노출하지 마세요.
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus

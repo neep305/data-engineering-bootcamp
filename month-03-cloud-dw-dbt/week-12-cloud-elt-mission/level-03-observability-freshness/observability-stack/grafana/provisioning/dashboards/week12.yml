@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: week12
+    folder: Week 12
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

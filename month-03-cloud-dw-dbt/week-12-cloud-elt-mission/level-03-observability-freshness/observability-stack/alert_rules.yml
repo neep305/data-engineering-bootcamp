@@ -1,0 +1,39 @@
+# 데이터 관측성 알림 규칙: Prometheus UI ➔ Alerts 에서 상태(Pending/Firing)를 확인합니다.
+groups:
+  - name: week12-data-observability
+    rules:
+      - alert: SourceFreshnessWarn
+        expr: dbt_source_freshness_status == 1
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.source_table }} 적재가 warn_after 임계값을 넘었습니다"
+          description: "dbt source freshness 결과와 Level 1 적재 작업 로그를 확인하세요."
+
+      - alert: SourceFreshnessError
+        expr: dbt_source_freshness_status >= 2
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.source_table }} 적재가 error_after 임계값을 넘었습니다 (수집 중단 의심)"
+
+      - alert: SchemaDriftDetected
+        expr: sum by (source_table) (dbt_schema_drift_columns{kind=~"missing|type_mismatch"}) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.source_table }} 에서 컬럼 누락/타입 변경 {{ $value }}건 감지"
+
+      - alert: ModelContractViolation
+        expr: dbt_model_contract_ok == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.model }} 모델 계약 위반으로 빌드 실패"
+
+      - alert: ObservabilityJobNotRunning
+        expr: time() - max(week12_observability_last_run_timestamp_seconds) > 86400
+        labels:
+          severity: warning
+        annotations:
+          summary: "관측 작업 자체가 24시간 넘게 실행되지 않았습니다 (감시자의 감시)"

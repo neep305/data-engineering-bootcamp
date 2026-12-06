@@ -1,0 +1,7 @@
+week12_observability:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: week12_observability.duckdb
+      threads: 1

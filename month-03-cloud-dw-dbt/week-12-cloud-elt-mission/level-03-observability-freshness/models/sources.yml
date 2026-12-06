@@ -1,0 +1,32 @@
+# 원천(raw) 테이블 선언 + Source Freshness SLA
+# - loaded_at_field: "언제 적재됐는가"를 나타내는 컬럼. dbt 가 max(_loaded_at) 과 현재 시각의 차이를 계산합니다.
+# - warn_after 12h / error_after 24h: 이 임계값을 바꾸면 `dbt source freshness` 결과가 실제로 바뀝니다.
+# - columns: 원천이 약속한 스키마(계약). 02_schema_drift_contract.py 가 실제 DuckDB 카탈로그와 비교합니다.
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "S3 ➔ Staging 적재(Level 1)로 들어오는 원천 거래 데이터"
+    tables:
+      - name: transactions
+        config:
+          loaded_at_field: _loaded_at
+          freshness:
+            warn_after: {count: 12, period: hour}
+            error_after: {count: 24, period: hour}
+        columns:
+          - name: txn_id
+            data_type: varchar
+          - name: user_id
+            data_type: varchar
+          - name: amount
+            data_type: double
+          - name: currency
+            data_type: varchar
+          - name: country
+            data_type: varchar
+          - name: txn_timestamp
+            data_type: timestamp
+          - name: _loaded_at
+            data_type: timestamp with time zone
