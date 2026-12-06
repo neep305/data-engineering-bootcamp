@@ -1,0 +1,27 @@
+name: 'week26_dq_contracts'
+version: '1.0.0'
+config-version: 2
+
+profile: 'week26_dq'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+
+seeds:
+  week26_dq_contracts:
+    raw_orders:
+      +column_types:
+        order_id: varchar
+        customer_id: varchar
+        order_ts: timestamp
+        amount: double
+        currency: varchar
+        status: varchar
+        country: varchar
+
+models:
+  week26_dq_contracts:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

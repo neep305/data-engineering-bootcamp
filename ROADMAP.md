@@ -1,6 +1,6 @@
 # 학습 로드맵
 
-기본 과정은 Week 01부터 Week 24까지 순서대로 진행합니다. Week 25는 기본 과정 이후에 수행하는 심화 프로젝트입니다.
+기본 과정은 Week 01부터 Week 24까지 순서대로 진행합니다. Week 25는 기본 과정 이후에 수행하는 심화 프로젝트이며, Week 26(데이터 품질)은 Week 12를 마친 뒤 언제든 진행할 수 있습니다.
 
 목표는 **6개월 내에 데이터 엔지니어 취업/이직 인터뷰가 가능한 수준**에 도달하는 것입니다. 따라서 이 로드맵은 기술 학습 순서뿐 아니라, 사전 준비물, 주당 학습 시간, 취업 준비를 언제 병행해야 하는지까지 함께 관리합니다.
 
@@ -80,6 +80,7 @@ Week 01을 시작하기 전에 아래 환경을 준비하세요. 매주 필요�
 ## 심화 트랙
 
 - [Week 25: Historical 및 Incremental 클라우드 배치 파이프라인](./month-07-cloud-batch-pipeline/week-25-historical-incremental-pipeline/README.md)
+- [Week 26: 데이터 품질과 데이터 계약](./month-08-data-quality/week-26-data-quality-contracts/README.md) — Week 12 이후 언제든 수행 가능 (Week 08 Level 3, Week 11~12 선수)
 
 ## 취업 준비 병행 트랙
 
@@ -107,3 +108,4 @@ Week 24의 [PORTFOLIO_GUIDE.md](./month-06-end-to-end-dataops/week-24-capstone-p
 | Month 5 | Week 17~20 미션 통과, 지원 시작 + 모의 면접 1회 이상 | [ ] |
 | Month 6 | Week 21~24 캡스톤 및 포트폴리오 공개, 모의 면접 4회 이상 | [ ] |
 | 심화 트랙 | Week 25 완료 | [ ] |
+| 심화 트랙 | Week 26 완료 (Level 4 E2E 검증 통과) | [ ] |

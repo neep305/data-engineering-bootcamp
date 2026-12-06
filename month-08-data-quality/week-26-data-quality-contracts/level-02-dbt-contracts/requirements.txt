@@ -1,0 +1,5 @@
+# Week 26 - Level 2 dbt 계약 (로컬 DuckDB 어댑터, Docker/클라우드 계정 불필요)
+# Week 12 Level 2와 같은 버전을 사용합니다.
+dbt-core==1.12.3
+dbt-duckdb==1.11.0
+duckdb

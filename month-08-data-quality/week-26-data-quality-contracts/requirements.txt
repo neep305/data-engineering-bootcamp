@@ -1,0 +1,6 @@
+# Week 26 - 데이터 품질 & 데이터 계약 (Docker/클라우드 계정 불필요)
+# 검증 환경: Python 3.13, pandas 3.1, numpy 2.5 (2026-12)
+pandera[pandas]==0.36.0
+duckdb>=1.1
+dbt-core==1.12.3
+dbt-duckdb==1.11.0

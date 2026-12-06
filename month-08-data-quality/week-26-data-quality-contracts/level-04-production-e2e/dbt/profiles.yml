@@ -1,0 +1,8 @@
+week26_e2e:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # 파이프라인(scripts/dq_pipeline.py)이 쓰는 DuckDB 파일과 같은 파일을 가리킵니다.
+      path: "{{ env_var('DQ_E2E_DUCKDB', '../dq_e2e.duckdb') }}"
+      threads: 4

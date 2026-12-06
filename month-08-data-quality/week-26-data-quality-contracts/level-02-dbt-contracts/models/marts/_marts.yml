@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "주문 팩트 (계약 적용). 컬럼 이름·순서·타입이 다르면 dbt가 빌드 전에 거부합니다."
+    config:
+      contract:
+        enforced: true
+    constraints:
+      - type: primary_key
+        columns: [order_id]
+    columns:
+      - name: order_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: customer_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+      - name: order_ts
+        data_type: timestamp
+      - name: order_date
+        data_type: date
+      - name: currency
+        data_type: varchar
+      - name: status
+        data_type: varchar
+      - name: country
+        data_type: varchar
+      - name: amount
+        data_type: double
+        constraints:
+          - type: check
+            expression: "amount > 0"
+      - name: amount_krw
+        data_type: double
+
+  - name: fct_daily_revenue
+    description: "국가별 일일 매출. 대시보드가 사용하는 공개 모델이므로 계약으로 모양을 고정합니다."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_date
+        data_type: date
+        constraints:
+          - type: not_null
+      - name: country
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['KR', 'US', 'JP']
+      - name: order_count
+        data_type: bigint
+      - name: revenue_krw
+        data_type: double
+        data_tests:
+          - not_null

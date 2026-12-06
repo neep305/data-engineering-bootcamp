@@ -2,7 +2,7 @@
 
 Python과 SQL부터 Airflow, dbt, Spark, Kafka, Lakehouse, DataOps까지 단계적으로 학습하는 실전형 데이터 엔지니어링 커리큘럼입니다.
 
-기본 과정은 24주(6개월)이며, 엔터프라이즈 클라우드 배치 파이프라인을 다루는 1주 심화 트랙이 추가되어 있습니다. 각 주차는 개념 학습, 단계별 실습, 종합 미션, 기술 면접 주제로 구성됩니다.
+기본 과정은 24주(6개월)이며, 클라우드 배치 파이프라인(Week 25)과 데이터 품질·계약(Week 26)을 다루는 심화 트랙이 추가되어 있습니다. 각 주차는 개념 학습, 단계별 실습, 종합 미션, 기술 면접 주제로 구성됩니다.
 
 ## 학습 목표
 
@@ -23,6 +23,7 @@ Python과 SQL부터 Airflow, dbt, Spark, Kafka, Lakehouse, DataOps까지 단계�
 | Month 5 | Week 17-20 | Kafka, Structured Streaming, 실시간 파이프라인 |
 | Month 6 | Week 21-24 | Lakehouse, 거버넌스, DataOps, 캡스톤 |
 | 심화 트랙 | Week 25 | Historical 및 Incremental 클라우드 배치 파이프라인 |
+| 심화 트랙 | Week 26 | 데이터 품질, pandera, dbt 계약, 격리·알림 |
 
 주차별 학습 순서와 바로가기는 [전체 로드맵](./ROADMAP.md)에서 확인할 수 있습니다. 사전 준비물, 주당 학습 시간 배분, 취업 준비 병행 트랙, 진행 체크리스트도 `ROADMAP.md`에 함께 정리되어 있습니다.
 
