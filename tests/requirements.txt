@@ -1,5 +1,5 @@
 # 레포 자동 검증용 공통 의존성 (Airflow 는 별도 설치: tests/README.md 참고)
-pytest>=8,<9
+pytest>=7.4  # Airflow 2.9.3 constraints 가 pytest==7.4.4 를 고정하므로 하한만 지정
 pydantic>=2,<3
 pyyaml>=6
 requests>=2.31
