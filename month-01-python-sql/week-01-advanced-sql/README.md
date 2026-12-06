@@ -269,6 +269,8 @@ DBeaver, DataGrip, VS Code SQL Tools, `psql` 등의 데이터베이스 클라이
 
 ## 🛠️ 실습 과제 (Hands-On Exercises)
 
+> ✅ **자동 채점 & 정답:** 과제를 풀고 [`exercises/check.py`](./exercises/README.md)로 채점하세요. 정답과 해설은 [`exercises/solutions/`](./exercises/solutions/ANSWERS.md)에 있습니다.
+
 1. **[Exercise 1 - Level 1: Category Top-N Filter]**  
    * **Task:** Modify [02_window_ranking_dedup.sql](./level-01-basic-analysis/02_window_ranking_dedup.sql) to filter and return only the top 2 highest revenue products per category (`ranking <= 2`).
 2. **[Exercise 2 - Level 2: Inactivity Threshold Experiment]**  

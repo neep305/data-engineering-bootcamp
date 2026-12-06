@@ -111,6 +111,8 @@ BI 도구에서 손쉽게 슬라이스/다이스(Slice & Dice)할 수 있도록 
 
 ## 🛠️ 실습 과제
 
+> ✅ **자동 채점 & 정답:** 과제를 풀고 [`exercises/check.py`](./exercises/README.md)로 채점하세요. 정답과 해설은 [`exercises/solutions/`](./exercises/solutions/ANSWERS.md)에 있습니다.
+
 1. **[Level 1 과제]** [03_fact_sales_transaction.sql](./level-01-star-schema/03_fact_sales_transaction.sql)을 수정하여, 2026년 8월 주말(`is_weekend = 1`)에 발생한 카테고리별 총 매출액을 구하는 집계 쿼리를 작성하세요.
 2. **[Level 2 과제]** [02_scd_type2_versioning.sql](./level-02-scd-management/02_scd_type2_versioning.sql)에 새로운 고객 `CUST_102`의 가입 및 주소 변경 이력을 추가하고, 현재 시점의 유효 레코드(`is_current = 1`)만 필터링하세요.
 3. **[Level 3 과제]** [03_accumulating_snapshot.sql](./level-03-conformed-factless/03_accumulating_snapshot.sql)에서 전체 주문 중 결제부터 출고까지의 평균 소요 일수(`AVG(fulfillment_lag_days)`)를 구하세요.

@@ -126,6 +126,8 @@ Linux 쉘 환경에서 파일 스트림을 조합하여 대용량 텍스트 로�
 
 ## 🛠️ 실습 과제
 
+> ✅ **자동 채점 & 정답:** 과제를 풀고 [`exercises/check.py`](./exercises/README.md)로 채점하세요. 정답과 해설은 [`exercises/solutions/`](./exercises/solutions/ANSWERS.md)에 있습니다.
+
 1. **[Level 1 과제]**  
    웹로그에서 IP별 접속 횟수를 구한 뒤, 접속 횟수가 3회 이상인 IP만 필터링하여 `banned_ips.txt`에 저장하는 파이프라인 1줄 명령어를 작성하세요.
 2. **[Level 2 과제]**  

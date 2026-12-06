@@ -1,4 +1,4 @@
-{"event_id": "EVT-1001", "user_id": "U-101", "event_type": "PURCHASE", "amount": 89000, "timestamp": "2026-08-30T10:15:00"}
-{"event_id": "EVT-1002", "user_id": "U-102", "event_type": "VIEW", "amount": 0, "timestamp": "2026-08-30T10:18:20"}
-{"event_id": "EVT-1003", "user_id": "U-101", "event_type": "PURCHASE", "amount": 145000, "timestamp": "2026-08-30T11:40:00"}
-{"event_id": "EVT-1004", "user_id": "U-103", "event_type": "PURCHASE", "amount": -5000, "timestamp": "2026-08-30T12:00:00"}
+{"event_id": "EVT-1001", "user_id": "U1", "event_type": "PURCHASE", "amount": 89000, "timestamp": "2026-08-30T10:15:00"}
+{"event_id": "EVT-1002", "user_id": "U2", "event_type": "VIEW", "amount": 0, "timestamp": "2026-08-30T10:18:20"}
+{"event_id": "EVT-1003", "user_id": "U1", "event_type": "PURCHASE", "amount": 145000, "timestamp": "2026-08-30T11:40:00"}
+{"event_id": "EVT-1004", "user_id": "U3", "event_type": "PURCHASE", "amount": -5000, "timestamp": "2026-08-30T12:00:00"}
