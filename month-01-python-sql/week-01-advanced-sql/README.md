@@ -1,5 +1,7 @@
 # 📂 Week 01: 단계별로 정복하는 고급 SQL & 쿼리 최적화 (Advanced SQL)
 
+> SQL이 처음이라면 먼저 [SQL 기초 선수 과정(Level 0)](./level-00-sql-basics/README.md)을 완료하세요. `SELECT`, `WHERE`, `GROUP BY`, `JOIN`의 기초를 익힌 뒤 아래 Level 1부터 진행하면 됩니다.
+
 > **💡 학습 가이드 / Course Overview**  
 > 본 부트캠프의 SQL 실습 환경은 엔터프라이즈 데이터 엔지니어링 표준인 **PostgreSQL 12+**를 기준으로 작성되었습니다.  
 > 데이터 엔지니어링 실무에서 SQL은 단순 데이터 조회를 넘어 **대용량 데이터 변환(ELT/dbt), 이벤트 세션화, 멱등적 데이터 마트 구축, 쿼리 성능 튜닝**의 핵심 언어입니다.  
@@ -12,6 +14,7 @@
 DBeaver, DataGrip, VS Code SQL Tools, `psql` 등의 데이터베이스 클라이언트에서 실습할 수 있도록 **PostgreSQL 표준 DDL/DML 더미 데이터 스크립트**를 제공합니다.
 
 * 🌟 **[전체 실습 한번에 셋업]** [00_init_all_week1_dummy_data.sql](./00_init_all_week1_dummy_data.sql) (Week 01의 Level 1~4 모든 테이블과 5만 건 데이터를 한 번에 생성)
+* ⚪ **[Level 0 전용 셋업]** [level-00-sql-basics/00_seed_dummy_data.sql](./level-00-sql-basics/00_seed_dummy_data.sql) (SQL 기초용 `shop_customers`, `shop_products`, `shop_orders`)
 * 🟢 **[Level 1 전용 셋업]** [level-01-basic-analysis/00_seed_dummy_data.sql](./level-01-basic-analysis/00_seed_dummy_data.sql)
 * 🟡 **[Level 2 전용 셋업]** [level-02-business-patterns/00_seed_dummy_data.sql](./level-02-business-patterns/00_seed_dummy_data.sql)
 * 🟠 **[Level 3 전용 셋업]** [level-03-pipeline-idempotency/00_seed_dummy_data.sql](./level-03-pipeline-idempotency/00_seed_dummy_data.sql)
@@ -37,6 +40,13 @@ DBeaver, DataGrip, VS Code SQL Tools, `psql` 등의 데이터베이스 클라이
 ## 🗺️ 학습 로드맵 & 실습 쿼리 구성
 
 ```
+[Level 0: SQL 기초 선수 과정]
+  ├─ 00_seed_dummy_data.sql          👉 고객(shop_customers), 상품(shop_products), 주문(shop_orders) 더미 데이터
+  ├─ 01_select_where.sql             👉 SELECT, WHERE, ORDER BY, LIMIT
+  ├─ 02_aggregate_group_by.sql       👉 Aggregate Functions, GROUP BY, HAVING
+  ├─ 03_join_basics.sql              👉 INNER JOIN & LEFT JOIN (Anti Join)
+  └─ 04_join_group_by_report.sql     👉 JOIN + GROUP BY Mini Sales Report
+
 [Level 1: 분석 SQL 업그레이드 & 구조화]
   ├─ 00_seed_dummy_data.sql          👉 유저(users), 주문(orders), 상품(products) 더미 데이터
   ├─ 01_cte_modularization.sql       👉 Multi-Step Data Aggregation and Modularization using CTE
@@ -61,6 +71,16 @@ DBeaver, DataGrip, VS Code SQL Tools, `psql` 등의 데이터베이스 클라이
   ├─ 02_composite_index_optimization.sql 👉 Composite Index Column Order & Covering Index (Index Only Scan)
   └─ 03_anti_pattern_refactoring.sql 👉 SQL Anti-Pattern Refactoring & Short-Circuit Evaluation
 ```
+
+---
+
+## ⚪ Level 0: SQL 기초 선수 과정 (SQL Basics)
+
+Level 1의 사전 지식인 `SELECT`, `WHERE`, `GROUP BY`, `HAVING`, `JOIN`을 작은 이커머스 데이터로 익힙니다. 러너가 각 쿼리 결과를 기대값과 비교하므로 쿼리를 고쳐 보며 스스로 확인할 수 있습니다.
+
+* 📘 **상세 가이드:** [level-00-sql-basics/README.md](./level-00-sql-basics/README.md)
+* 📄 **실습 파일:** [01_select_where.sql](./level-00-sql-basics/01_select_where.sql), [02_aggregate_group_by.sql](./level-00-sql-basics/02_aggregate_group_by.sql), [03_join_basics.sql](./level-00-sql-basics/03_join_basics.sql), [04_join_group_by_report.sql](./level-00-sql-basics/04_join_group_by_report.sql)
+* 🚀 **실행 러너:** `python3 level-00-sql-basics/run.py`
 
 ---
 
