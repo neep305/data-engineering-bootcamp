@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: "원천 거래 데이터 정형화 모델 (모델 계약으로 스키마 드리프트를 빌드 단계에서 차단)"
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: txn_id
+        data_type: varchar
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+      - name: user_id
+        data_type: varchar
+      - name: amount
+        data_type: double
+        data_tests:
+          - not_null
+      - name: currency
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['KRW', 'USD', 'JPY']
+      - name: country
+        data_type: varchar
+      - name: txn_timestamp
+        data_type: timestamp
+      - name: _loaded_at
+        data_type: timestamp with time zone

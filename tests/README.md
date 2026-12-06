@@ -1,4 +1,4 @@
-# 레포 자동 검증 (Month 1-2)
+# 레포 자동 검증 (Month 1-2, Month 3 Week 12)
 
 레슨 러너와 실습 과제 채점기(`exercises/check.py`)를 pytest로 감싸 한 번에 검증합니다.
 GitHub Actions 워크플로우([`.github/workflows/curriculum-checks.yml`](../.github/workflows/curriculum-checks.yml))가 같은 테스트를 실행합니다.
@@ -20,6 +20,10 @@ pytest -m airflow
 
 # 3) Docker 실행 검사(Week 04, 수 분 소요, 기본 제외)
 pytest -m docker
+
+# 4) dbt + DuckDB 주차(Week 12 Level 2-3): Docker/클라우드 계정 불필요
+pip install -r month-03-cloud-dw-dbt/week-12-cloud-elt-mission/level-03-observability-freshness/requirements.txt
+pytest -m dbt
 ```
 
 ## 범위와 한계
@@ -32,6 +36,7 @@ pytest -m docker
 | Week 04 Docker | 기본: Dockerfile·compose·셸 정적 검사 / `-m docker`: 컨테이너 실제 실행 | 정적 검사 / 컨테이너 실행 |
 | Week 06-07 Airflow | 주차 폴더 DagBag import 오류 0건 + 주요 DAG `dag.test()` 실제 실행 | 실제 Airflow 2.9.3 (센서·Docker·K8s 오퍼레이터 DAG는 파싱만) |
 | Week 08 | Level 1-3 러너 + Level 4 DAG를 SQLite DW로 `dag.test()` 실행 | 실제 Airflow + SQLite (PostgreSQL 경로는 `exercises/check.py ex4 --postgres`) |
+| Week 12 Level 2-3 (dbt) | Level 2 `dbt seed/run` 마트 빌드 + Level 3 `run.py` 4개 시나리오(freshness pass/warn/error, 스키마 드리프트 → 모델 계약 위반)의 기대 판정 + Prometheus 지표 파일 형식 | 실제 dbt-core + dbt-duckdb (Level 3 Grafana/Prometheus 스택은 CI 미포함) |
 | 실습 과제 정답 | 각 주차 `exercises/check.py --all --solutions`가 통과 = 정답 파일과 채점기가 서로 맞는지 | 채점기 자체 검증 |
 
 - 학습자가 레슨 파일을 수정해도 이 테스트는 깨지지 않도록 "러너가 끝까지 실행되는지"와 "채점기가 정답에 대해 통과하는지"만 봅니다. 내 풀이 채점은 각 주차의 `exercises/README.md`를 참고하세요.

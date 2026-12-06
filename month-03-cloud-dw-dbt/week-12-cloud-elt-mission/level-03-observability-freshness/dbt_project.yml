@@ -1,0 +1,12 @@
+name: 'cloud_elt_observability'
+version: '1.0.0'
+config-version: 2
+
+profile: 'week12_observability'
+
+model-paths: ["models"]
+
+models:
+  cloud_elt_observability:
+    staging:
+      +materialized: table

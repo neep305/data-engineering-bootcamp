@@ -1,0 +1,4 @@
+# Week 12 Level 3 - 데이터 신선도 & 관측성 (로컬 DuckDB + 실제 dbt + Prometheus 지표, Docker/클라우드 계정 불필요)
+dbt-core==1.12.3
+dbt-duckdb==1.11.0
+prometheus-client==0.26.0
