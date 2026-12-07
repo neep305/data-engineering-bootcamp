@@ -1,6 +1,10 @@
 # Week 02 선수 과정: Python Practice
 
 > Advanced Python을 시작하기 전에 데이터 처리에 필요한 Python 문법을 작은 문제로 익히는 과정입니다. 모든 실습은 Python 표준 라이브러리만 사용하며 독립적으로 실행할 수 있습니다.
+>
+> **실습 파일 구성 안내**
+> - **`.py` 파일 (전체 코드 실행용):** 터미널에서 스크립트 전체를 한 번에 실행해 최종 결과를 확인합니다.
+> - **`.ipynb` 파일 (단계별 학습용 Jupyter Notebook):** 동일한 주제를 데이터 준비 → 핵심 로직 → 중간 결과 관찰 → 연습 과제 순으로 셀 단위로 실행하며 학습합니다. VS Code/Cursor의 Jupyter 확장 또는 `jupyter lab`으로 열 수 있습니다.
 
 ## 학습 목표
 
@@ -17,9 +21,10 @@
 
 ## 시작 순서
 
-각 파일을 순서대로 실행하고, 코드의 일부를 바꾼 뒤 결과를 다시 확인하세요.
+단계별 학습은 각 주제의 `.ipynb` 노트북을 셀 단위로 실행하고, 전체 코드 한 번에 실행은 아래 `.py` 명령어로 확인하세요.
 
 ```bash
+# 전체 코드 실행 (.py)
 python level-00-python-practice/01_values_control_flow.py
 python level-00-python-practice/02_functions_collections.py
 python level-00-python-practice/03_comprehensions_iterators.py
@@ -34,7 +39,7 @@ python level-00-python-practice/08_grouping_aggregation.py
 
 ### 01. 값, 조건문, 반복문
 
-파일: [01_values_control_flow.py](./01_values_control_flow.py)
+파일: [01_values_control_flow.py](./01_values_control_flow.py) (전체 실행) | [01_values_control_flow.ipynb](./01_values_control_flow.ipynb) (단계별 학습)
 
 거래 레코드는 딕셔너리 하나로 표현하고, 여러 거래는 리스트에 담습니다. `for`로 모든 레코드를 순회하고 `if`로 `SUCCESS` 상태만 골라 금액을 합산합니다.
 
@@ -48,7 +53,7 @@ if transaction["status"] == "SUCCESS":
 
 ### 02. 함수와 컬렉션
 
-파일: [02_functions_collections.py](./02_functions_collections.py)
+파일: [02_functions_collections.py](./02_functions_collections.py) (전체 실행) | [02_functions_collections.ipynb](./02_functions_collections.ipynb) (단계별 학습)
 
 함수는 입력을 받아 한 가지 변환을 수행하고 결과를 반환합니다. 리스트는 순서가 있는 여러 값, 딕셔너리는 이름으로 찾는 값을 표현합니다. 실습에서는 원시 거래를 정규화한 뒤 `tx_id`를 키로 조회합니다.
 
@@ -63,7 +68,7 @@ print(normalize("1200.5"))
 
 ### 03. 컴프리헨션과 이터레이터
 
-파일: [03_comprehensions_iterators.py](./03_comprehensions_iterators.py)
+파일: [03_comprehensions_iterators.py](./03_comprehensions_iterators.py) (전체 실행) | [03_comprehensions_iterators.ipynb](./03_comprehensions_iterators.ipynb) (단계별 학습)
 
 리스트 컴프리헨션은 기존 컬렉션에서 조건에 맞는 새 리스트를 간결하게 만드는 표현입니다. 제너레이터 함수는 `yield`를 사용해 값을 한 번에 하나씩 만듭니다.
 
@@ -76,7 +81,7 @@ even_numbers = [number for number in numbers if number % 2 == 0]
 
 ### 04. 예외 처리와 파일
 
-파일: [04_exceptions_files.py](./04_exceptions_files.py)
+파일: [04_exceptions_files.py](./04_exceptions_files.py) (전체 실행) | [04_exceptions_files.ipynb](./04_exceptions_files.ipynb) (단계별 학습)
 
 외부 파일에는 숫자가 아닌 값, 빈 줄, 예상하지 못한 형식이 들어올 수 있습니다. `try/except`로 한 행의 실패를 처리하고, `with`로 파일을 열어 자동으로 닫습니다. `finally`는 성공 또는 실패와 관계없이 임시 파일을 정리할 때 사용합니다.
 
@@ -91,7 +96,7 @@ except ValueError:
 
 ### 05. 모듈과 실행 진입점
 
-파일: [05_modules_entrypoint.py](./05_modules_entrypoint.py)
+파일: [05_modules_entrypoint.py](./05_modules_entrypoint.py) (전체 실행) | [05_modules_entrypoint.ipynb](./05_modules_entrypoint.ipynb) (단계별 학습)
 
 함수를 파일로 분리하면 다른 코드에서 import해 재사용할 수 있습니다. 다음 조건문은 파일을 직접 실행할 때만 `main()`을 실행하고, import될 때는 실행하지 않습니다.
 
@@ -104,7 +109,7 @@ if __name__ == "__main__":
 
 ### 06. 클래스와 객체
 
-파일: [06_classes_objects.py](./06_classes_objects.py)
+파일: [06_classes_objects.py](./06_classes_objects.py) (전체 실행) | [06_classes_objects.ipynb](./06_classes_objects.ipynb) (단계별 학습)
 
 클래스는 데이터인 속성과 그 데이터를 처리하는 메서드를 하나의 단위로 묶습니다. `Transaction` 객체는 자신의 `amount`를 할인하고 요약할 수 있습니다.
 
@@ -118,7 +123,7 @@ print(transaction.summary())
 
 ### 07. 정렬, 슬라이싱, 배열 처리
 
-파일: [07_sorting_slicing.py](./07_sorting_slicing.py)
+파일: [07_sorting_slicing.py](./07_sorting_slicing.py) (전체 실행) | [07_sorting_slicing.ipynb](./07_sorting_slicing.ipynb) (단계별 학습)
 
 Python의 리스트는 여러 레코드를 순서대로 담고, 인덱스와 슬라이스로 일부를 선택할 수 있습니다. `sorted()`는 원본 리스트를 바꾸지 않고 정렬된 새 리스트를 반환합니다. `key`에는 각 항목에서 비교에 사용할 값을 꺼내는 함수를 전달합니다.
 
@@ -213,7 +218,7 @@ values[::2]  # [10, 30, 50]   두 칸마다 선택
 
 ### 08. 그룹화와 집계
 
-파일: [08_grouping_aggregation.py](./08_grouping_aggregation.py)
+파일: [08_grouping_aggregation.py](./08_grouping_aggregation.py) (전체 실행) | [08_grouping_aggregation.ipynb](./08_grouping_aggregation.ipynb) (단계별 학습)
 
 데이터 엔지니어링에서는 “카테고리별 매출 합계”처럼 같은 키를 가진 레코드를 묶은 뒤 개수, 합계, 평균을 계산하는 일이 많습니다. `defaultdict(list)`는 키가 처음 등장했을 때 빈 리스트를 자동으로 만들어 그룹화하기 편리합니다.
 

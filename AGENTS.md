@@ -32,3 +32,10 @@
 - Inspect SQL seeds, Terraform teardown flags (`--destroy`), and shell runners for destructive operations (`rm -rf`, `docker compose down`, schema resets) before execution. Use disposable exercise databases and directories; never point reset scripts at shared or production data.
 - Prefer the lesson's documented local or emulated setup. Ask before provisioning cloud resources, applying non-LocalStack infrastructure changes, or executing destructive or potentially billable remote operations (including Week 10 BigQuery/Snowflake queries); never embed credentials or machine-specific personal paths.
 - When changing an exercise's commands, dependencies, or behavior, update its owning README (and `requirements.txt` if dependencies change) rather than duplicating setup guidance in the root documentation.
+
+## Provide GitHub Push Guidance on Completion
+
+- Whenever a task creates, modifies, or deletes repository files, end the final response with a single, copy-and-paste runnable GitHub push command block (`git status`, targeted `git add`, a descriptive `git commit -m "..."`, and `git push origin <branch>`) tailored to the files changed in that task.
+- Do not include inline or `#` comments (especially Korean comments), `&&` chaining, or backslash (`\`) line continuations inside the command block; write each command cleanly on its own single line so the entire block can be copied and executed directly in `zsh`.
+- Stage only the intended project files and exclude generated artifacts (virtual environments, `logs/`, `.ipynb_checkpoints/`, local databases, Terraform state, credentials, or unrelated worktree changes).
+- Do not run `git push` automatically unless the user explicitly requests pushing to the remote repository.
